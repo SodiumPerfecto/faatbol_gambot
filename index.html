@@ -82,7 +82,9 @@
   }
 
   .player { position: relative; height: 129px; flex: none; }
-  .p-title { position: absolute; left: 23px; top: 16px; height: 30px; display: flex; align-items: center; gap: 9px; }
+  .p-title { position: absolute; left: 23px; right: 145px; top: 16px; height: 30px;
+           display: flex; align-items: center; gap: 9px; min-width: 0; }
+  #title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   #title { font-size: 26px; font-weight: 800; letter-spacing: -.3px; line-height: 30px; }
   .ebadge { width: 16px; height: 16px; border-radius: 4px; margin-top: 3px; background: rgba(255,255,255,.27);
             color: rgba(24,16,22,.9); font-size: 10px; font-weight: 800; display: grid; place-items: center; }
@@ -265,7 +267,7 @@
   .stage.portrait .ctl { width: 46px; height: 46px; }
   .stage.portrait .ctl svg { width: 26px; height: 26px; }
   .stage.portrait #playBtn svg { width: 28px; height: 30px; }
-  .stage.portrait .c-mid { left: 230px; gap: 26px; }
+  .stage.portrait .c-mid { left: 50%; gap: 26px; }
   .stage.portrait .c-lyr { left: 352px; width: 44px; height: 44px; border-radius: 12px; }
   .stage.portrait .c-air { left: 404px; width: 44px; height: 44px; }
   .stage.portrait .rbtn { width: 42px; height: 42px; }
@@ -277,6 +279,7 @@
   }
   .stage.portrait #vol::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; }
   .stage.portrait .overlay { padding: 54px 16px 16px; }
+  .stage.portrait .p-title { right: 172px; }
 </style>
 </head>
 <body>
