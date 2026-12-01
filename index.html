@@ -110,7 +110,7 @@
   .progress:active { cursor: grabbing; }
   .progress::before { content: ""; position: absolute; inset: -10px 0; }
   #bar { position: relative; height: 100%; width: 0%; background: #fff; border-radius: 999px; }
-  #bar::after { content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  #bar::after { content: ""; position: absolute; right: -7px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
                 border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 
   .controls { position: absolute; left: 0; right: 0; top: 96px; height: 26px; }
@@ -139,22 +139,22 @@
   }
   #vol::-webkit-slider-runnable-track { background: transparent; height: 4px; }
   #vol::-webkit-slider-thumb {
-    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
-    background: #fff; margin-top: -4px; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; margin-top: -5px; box-shadow: 0 1px 4px rgba(0,0,0,.4);
   }
-  #vol::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: #fff; }
+  #vol::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: #fff; }
   #vol::-moz-range-track { background: transparent; }
 
   .widgets { display: grid; grid-template-columns: 227fr 226fr; gap: 14px; height: 214px; flex: none; }
   .w { position: relative; }
-  .w-head { position: absolute; left: 18px; right: 18px; top: 20px; height: 18px; display: flex; align-items: center; gap: 7px;
+  .w-head { position: absolute; left: 18px; right: 18px; top: 14px; height: 18px; display: flex; align-items: center; gap: 7px;
             font-size: 15px; font-weight: 700; }
   .w-head svg { width: 13px; height: 13px; fill: var(--pink); flex: none; }
   .w-head em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.42); }
-  .w-big { position: absolute; left: 19px; top: 53px; font-size: 37px; line-height: 40px; font-weight: 800; letter-spacing: -.5px;
+  .w-big { position: absolute; left: 19px; top: 44px; font-size: 37px; line-height: 40px; font-weight: 800; letter-spacing: -.5px;
            font-variant-numeric: tabular-nums; white-space: nowrap; }
   .w-big small { font-size: 17px; font-weight: 700; margin-left: 5px; color: rgba(255,255,255,.8); letter-spacing: 0; }
-  .w-sub { position: absolute; left: 19px; top: 94px; font-size: 13px; line-height: 18px; font-weight: 500; color: rgba(255,255,255,.55); }
+  .w-sub { position: absolute; left: 19px; top: 86px; font-size: 13px; line-height: 18px; font-weight: 500; color: rgba(255,255,255,.55); }
   .bars { position: absolute; left: 19px; width: 190px; bottom: 40px; height: 41px;
           display: flex; align-items: flex-end; justify-content: space-between; }
   .bars i { width: 18px; min-height: 4px; border-radius: 3px; background: rgba(255,255,255,.3); }
@@ -212,8 +212,8 @@
   .stage.portrait .line:first-child { margin-top: 0; }
   .stage.portrait .w-cap { display: none; }
   .stage.portrait .widgets { height: 178px; }
-  .stage.portrait .w-big { top: 56px; }
-  .stage.portrait .w-sub { top: 98px; }
+  .stage.portrait .w-big { top: 46px; }
+  .stage.portrait .w-sub { top: 84px; }
   .stage.portrait .bars { bottom: 18px; }
   .stage.portrait .ring { top: 46px; }
   .stage.portrait .pill { top: 142px; }
@@ -221,7 +221,7 @@
   .stage.portrait .p-row { top: 82px; }
   .stage.portrait .progress { height: 6px; }
   .stage.portrait .progress::before { inset: -14px 0; }
-  .stage.portrait #bar::after { width: 14px; height: 14px; margin-top: -7px; }
+  .stage.portrait #bar::after { width: 16px; height: 16px; margin-top: -8px; right: -8px; }
   .stage.portrait .controls { top: 118px; height: 46px; }
   .stage.portrait .ctl { width: 46px; height: 46px; }
   .stage.portrait .ctl svg { width: 26px; height: 26px; }
@@ -262,7 +262,7 @@
       <div id="artist">—</div>
       <div class="p-btns">
         <button class="rbtn" id="fav" title="в избранное">
-          <svg viewBox="0 0 24 24"><polygon points="12,3 14.8,9 21.3,9.7 16.4,14.1 17.8,20.5 12,17.2 6.2,20.5 7.6,14.1 2.7,9.7 9.2,9"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.7 1.1 5.4 3 1.7-1.9 3.4-3 5.4-3 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>
         </button>
         <button class="rbtn" id="moreBtn" title="меню">
           <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
