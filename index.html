@@ -138,8 +138,11 @@
     background: linear-gradient(#fff, #fff) 0 0 / var(--v, 60%) 100% no-repeat, rgba(255,255,255,.28);
   }
   #vol::-webkit-slider-runnable-track { background: transparent; height: 4px; }
-  #vol::-webkit-slider-thumb { -webkit-appearance: none; width: 0; height: 0; }
-  #vol::-moz-range-thumb { width: 0; height: 0; border: 0; }
+  #vol::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+    background: #fff; margin-top: -4px; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+  }
+  #vol::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: #fff; }
   #vol::-moz-range-track { background: transparent; }
 
   .widgets { display: grid; grid-template-columns: 227fr 226fr; gap: 14px; height: 214px; flex: none; }
@@ -166,7 +169,7 @@
   .ring .arc { stroke: var(--pink); stroke-linecap: round; }
   #ringPct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
   .pill {
-    position: absolute; left: 50%; top: 163px; transform: translateX(-50%);
+    position: absolute; left: 50%; top: 149px; transform: translateX(-50%);
     height: 22px; padding: 0 13px; border-radius: 999px; white-space: nowrap;
     background: rgba(255,255,255,.16); font-size: 13px; font-weight: 700;
     display: grid; place-items: center; line-height: 1;
@@ -206,6 +209,7 @@
   .stage.portrait .right { position: static; width: 467px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .stage.portrait .lyr-head { position: static; flex: none; margin-bottom: 6px; }
   .stage.portrait #lyrics { --fs: 32px; position: relative; inset: auto; flex: 1; min-height: 0; }
+  .stage.portrait .line:first-child { margin-top: 0; }
   .stage.portrait .w-cap { display: none; }
   .stage.portrait .widgets { height: 178px; }
   .stage.portrait .w-big { top: 56px; }
@@ -381,12 +385,12 @@
   function layoutLyrics() {
     const portrait = stage.classList.contains("portrait");
     const H = box.clientHeight, sh = parseFloat(stage.style.height);
-    anchorTop = portrait ? 70 : Math.round(sh / 2 - 153);
+    anchorTop = portrait ? 60 : Math.round(sh / 2 - 153);
     box.style.setProperty("--lw", Math.min(550, box.clientWidth - 8) + "px");
-    box.style.paddingTop = (anchorTop - 16) + "px";
+    box.style.paddingTop = (portrait ? 12 : anchorTop - 16) + "px";
     box.style.paddingBottom = Math.max(0, H - anchorTop - 60) + "px";
-    box.style.setProperty("--m0", Math.max(0, anchorTop - 94) + "px");
-    box.style.setProperty("--m1", (anchorTop - 28) + "px");
+    box.style.setProperty("--m0", (portrait ? 0 : Math.max(0, anchorTop - 94)) + "px");
+    box.style.setProperty("--m1", (portrait ? 10 : anchorTop - 28) + "px");
     measureLines(); refreshFocus(active);
   }
   function fit() {
