@@ -8,7 +8,6 @@
 <style>
   :root { --pink: #ee205a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  /* фон задаём ТОЛЬКО на html: фон на body перекрывал бы слои .sky и #stars (z-index < 0) */
   html { background: #0b070b; }
   html, body { height: 100%; }
   body {
@@ -18,7 +17,6 @@
   }
   button { font-family: inherit; }
 
-  /* ---------- фон: почти чёрный + бордовое свечение справа и снизу ---------- */
   .sky {
     position: fixed; inset: 0; z-index: -2; background:
       radial-gradient(ellipse 85% 95% at 93% 108%, rgba(104,3,32,.95) 0%, rgba(104,3,32,0) 72%),
@@ -29,7 +27,6 @@
   }
   #stars { position: fixed; inset: 0; z-index: -1; }
 
-  /* ---------- карточки ---------- */
   .card {
     background: linear-gradient(180deg, rgba(255,232,240,.125), rgba(255,232,240,.082));
     border: 1px solid rgba(255,255,255,.07);
@@ -39,13 +36,8 @@
     box-shadow: 0 12px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
   }
 
-  /* ==========================================================================
-     СЦЕНА. Размеры сняты с видео-референса (кадр 1218 × 686) и заданы в «px сцены».
-     JS (fit) масштабирует сцену так, чтобы она ровно закрывала окно.
-     ========================================================================== */
   .stage { position: fixed; left: 0; top: 0; transform-origin: 0 0; }
 
-  /* ---------- динамический остров ---------- */
   .island {
     position: absolute; top: 9px; left: 50%; transform: translateX(-50%); z-index: 10;
     height: 40px; padding: 0 14px 0 10px; border-radius: 20px; background: #000;
@@ -62,13 +54,11 @@
   .isl-eq i { width: 4.5px; height: 8px; border-radius: 3px; background: #fff; }
   .isl-eq i:nth-child(-n+2) { background: var(--pink); }
 
-  /* ---------- левая колонка: x 40, ширина 467, высота 573 ---------- */
   .left {
     position: absolute; left: 40px; top: calc(50% - 270px); width: 467px;
     display: flex; flex-direction: column; gap: 14px;
   }
 
-  /* обложка 467 × 202 */
   .now { position: relative; height: 202px; flex: none; overflow: hidden; background: #000; }
   .now img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .now::after {
@@ -91,7 +81,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* плеер 467 × 129 */
   .player { position: relative; height: 129px; flex: none; }
   .p-title { position: absolute; left: 23px; top: 16px; height: 30px; display: flex; align-items: center; gap: 9px; }
   #title { font-size: 26px; font-weight: 800; letter-spacing: -.3px; line-height: 30px; }
@@ -116,7 +105,9 @@
     font-size: 12px; font-weight: 500; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums;
   }
   #cur { min-width: 26px; } #rem { min-width: 29px; text-align: right; }
-  .progress { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,.28); cursor: pointer; }
+  .progress { position: relative; height: 4px; border-radius: 999px; background: rgba(255,255,255,.28);
+              cursor: grab; touch-action: none; }
+  .progress:active { cursor: grabbing; }
   .progress::before { content: ""; position: absolute; inset: -10px 0; }
   #bar { position: relative; height: 100%; width: 0%; background: #fff; border-radius: 999px; }
   #bar::after { content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
@@ -151,7 +142,6 @@
   #vol::-moz-range-thumb { width: 0; height: 0; border: 0; }
   #vol::-moz-range-track { background: transparent; }
 
-  /* виджеты 227 × 214 и 226 × 214 */
   .widgets { display: grid; grid-template-columns: 227fr 226fr; gap: 14px; height: 214px; flex: none; }
   .w { position: relative; }
   .w-head { position: absolute; left: 18px; right: 18px; top: 20px; height: 18px; display: flex; align-items: center; gap: 7px;
@@ -176,7 +166,7 @@
   .ring .arc { stroke: var(--pink); stroke-linecap: round; }
   #ringPct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
   .pill {
-    position: absolute; left: 50%; top: 151px; transform: translateX(-50%);
+    position: absolute; left: 50%; top: 163px; transform: translateX(-50%);
     height: 22px; padding: 0 13px; border-radius: 999px; white-space: nowrap;
     background: rgba(255,255,255,.16); font-size: 13px; font-weight: 700;
     display: grid; place-items: center; line-height: 1;
@@ -184,7 +174,6 @@
   }
   .pill.hot { background: var(--pink); box-shadow: 0 4px 16px rgba(238,32,90,.45); }
 
-  /* ---------- правая колонка ---------- */
   .right { position: absolute; left: 565px; right: 40px; top: 0; bottom: 0; }
   .lyr-head {
     position: absolute; left: 0; top: calc(50% - 286px); z-index: 3; height: 20px;
@@ -193,15 +182,12 @@
   .lyr-head svg { width: 16px; height: 16px; fill: currentColor; }
   .live { padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.17); font-size: 8px; font-weight: 700; letter-spacing: .6px; }
 
-  /* ---------- текст: активная строка крупная, соседи чуть меньше, дальние размыты ---------- */
   #lyrics {
     --fs: 40px;
     position: absolute; inset: 0; overflow: hidden; padding-left: 8px;
     -webkit-mask-image: linear-gradient(transparent var(--m0, 0px), #000 var(--m1, 80px), #000 calc(100% - 90px), transparent 100%);
             mask-image: linear-gradient(transparent var(--m0, 0px), #000 var(--m1, 80px), #000 calc(100% - 90px), transparent 100%);
   }
-  /* строка всегда набрана одним размером и в одну ширину (--lw) -> переносы слов никогда не прыгают;
-     «фокус» — это scale + плавная высота обёртки */
   .line {
     position: relative; margin: 16px 0;
     opacity: var(--a, .08); filter: blur(var(--b, 5px));
@@ -215,24 +201,22 @@
   .word { white-space: nowrap; }
   .ch { color: rgba(255,255,255,.46); }
 
-  /* ---------- вертикальный экран (телефон) ---------- */
   .stage.portrait { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 58px 0 16px; }
   .stage.portrait .left  { position: static; }
   .stage.portrait .right { position: static; width: 467px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .stage.portrait .lyr-head { position: static; flex: none; margin-bottom: 6px; }
   .stage.portrait #lyrics { --fs: 32px; position: relative; inset: auto; flex: 1; min-height: 0; }
-  /* телефон: виджеты без подписей, компактнее — место отдаём пульту */
   .stage.portrait .w-cap { display: none; }
   .stage.portrait .widgets { height: 178px; }
   .stage.portrait .w-big { top: 56px; }
   .stage.portrait .w-sub { top: 98px; }
   .stage.portrait .bars { bottom: 18px; }
   .stage.portrait .ring { top: 46px; }
-  .stage.portrait .pill { top: 132px; }
-  /* телефон: плеер выше, пульт под большой палец */
+  .stage.portrait .pill { top: 142px; }
   .stage.portrait .player { height: 176px; }
   .stage.portrait .p-row { top: 82px; }
   .stage.portrait .progress { height: 6px; }
+  .stage.portrait .progress::before { inset: -14px 0; }
   .stage.portrait #bar::after { width: 14px; height: 14px; margin-top: -7px; }
   .stage.portrait .controls { top: 118px; height: 46px; }
   .stage.portrait .ctl { width: 46px; height: 46px; }
@@ -243,15 +227,12 @@
   .stage.portrait .c-air { left: 404px; width: 44px; height: 44px; }
   .stage.portrait .rbtn { width: 42px; height: 42px; }
   .stage.portrait .rbtn svg { width: 21px; height: 21px; }
-  /* телефон: громкость тянется пальцем, а не только тапается */
   .stage.portrait #vol { width: 84px; height: 5px; }
   .stage.portrait #vol::-webkit-slider-thumb {
     -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
     background: #fff; margin-top: -5.5px; box-shadow: 0 1px 4px rgba(0,0,0,.4);
   }
-  .stage.portrait #vol::-moz-range-thumb {
-    width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff;
-  }
+  .stage.portrait #vol::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; }
 </style>
 </head>
 <body>
@@ -259,8 +240,6 @@
 <canvas id="stars"></canvas>
 
 <div class="stage" id="stage">
-
-  <!-- динамический остров -->
   <div class="island pop" id="island">
     <img id="islCover" alt="">
     <div class="isl-txt"><div class="isl-t" id="islTitle">—</div><div class="isl-a" id="islArtist">—</div></div>
@@ -357,10 +336,6 @@
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   try { tg?.setHeaderColor?.("#0b070b"); tg?.setBackgroundColor?.("#0b070b"); } catch {}
 
-  /* ======================================================================
-     ДАННЫЕ ТРЕКА. Слова, помеченные *звёздочками*, подсвечиваются розовым
-     (как «прикасаюсь», «губ», «кости» на видео).
-     ====================================================================== */
   const TRACK = {
     title:  "I Wait For You",
     artist: "Alex G",
@@ -396,14 +371,11 @@
   };
   const REHEARSAL = false;
 
-  /* ======================================================================
-     МАСШТАБ СЦЕНЫ: дизайн 1218×686 (кадр видео), сцена всегда ровно на весь экран
-     ====================================================================== */
   const stage = document.getElementById("stage");
   const box = document.getElementById("lyrics");
-  let anchorTop = 190;     // где стоит верх активной строки (px сцены)
+  let anchorTop = 190;
   let baseH = [];
-  const L = [];            // строки текста
+  const L = [];
 
   function measureLines() { baseH = L.map(o => o.inn.offsetHeight); }
   function layoutLyrics() {
@@ -411,9 +383,9 @@
     const H = box.clientHeight, sh = parseFloat(stage.style.height);
     anchorTop = portrait ? 70 : Math.round(sh / 2 - 153);
     box.style.setProperty("--lw", Math.min(550, box.clientWidth - 8) + "px");
-    box.style.paddingTop = (anchorTop - 16) + "px";          // старт: первая строка уже на «рабочей» высоте
+    box.style.paddingTop = (anchorTop - 16) + "px";
     box.style.paddingBottom = Math.max(0, H - anchorTop - 60) + "px";
-    box.style.setProperty("--m0", Math.max(0, anchorTop - 94) + "px");  // выше этой линии (под заголовком) строки растворяются
+    box.style.setProperty("--m0", Math.max(0, anchorTop - 94) + "px");
     box.style.setProperty("--m1", (anchorTop - 28) + "px");
     measureLines(); refreshFocus(active);
   }
@@ -430,7 +402,6 @@
   }
   addEventListener("resize", fit);
 
-  /* ---------- звёзды ---------- */
   const cv = document.getElementById("stars"), cx = cv.getContext("2d");
   let stars = [];
   function resize() {
@@ -460,7 +431,6 @@
   }
   requestAnimationFrame(drawStars);
 
-  /* ---------- LRC ---------- */
   function parseLRC(text) {
     const out = [];
     for (const raw of text.split("\n")) {
@@ -474,12 +444,11 @@
   }
   const lines = parseLRC(TRACK.lrc);
 
-  // каждая строка -> обёртка (.line) + блок текста (.line-in) -> слова -> ПОСИМВОЛЬНЫЕ спаны для плавной заливки
   lines.forEach(l => {
     const outer = document.createElement("div"); outer.className = "line";
     const inn = document.createElement("div"); inn.className = "line-in";
     outer.appendChild(inn);
-        const tokens = l.text.split(/\s+/).filter(Boolean);
+    const tokens = l.text.split(/\s+/).filter(Boolean);
     const plain = tokens.map(t => t.replace(/\*/g, ""));
     const hasStars = tokens.some(t => t.includes("*"));
     const last = plain.length - 1;
@@ -501,7 +470,6 @@
     L.push({ el: outer, inn, chars, total: acc, state: "" });
   });
 
-  /* ---------- заполнение шапки ---------- */
   document.getElementById("title").textContent  = TRACK.title;
   document.getElementById("artist").textContent = TRACK.artist;
   document.getElementById("nowTitle").textContent = TRACK.artist + " · " + TRACK.title;
@@ -521,24 +489,19 @@
     setFav(!on);
   };
 
-  /* ---------- звук ---------- */
   const vol = document.getElementById("vol"), volBtn = document.getElementById("volBtn");
   const setVolFill = () => vol.style.setProperty("--v", (vol.value * 100) + "%");
   vol.oninput = () => { audio.volume = +vol.value; audio.muted = false; volBtn.classList.remove("muted"); setVolFill(); };
   volBtn.onclick = () => { audio.muted = !audio.muted; volBtn.classList.toggle("muted", audio.muted); };
   setVolFill();
 
-  /* ======================================================================
-     ДВИЖОК
-     ====================================================================== */
   const $ = id => document.getElementById(id);
   const bar = $("bar"), playBtn = $("playBtn"), curEl = $("cur"), remEl = $("rem"), nowTime = $("nowTime");
   const weekNum = $("weekNum"), ringArc = $("ringArc"), ringPct = $("ringPct"), stateEl = $("state");
   const progress = $("progress"), island = $("island"), eqBars = [...document.querySelectorAll("#islEq i")];
   let active = -1, t0 = 0, lastTs = performance.now();
-  let saveTimer = 0;
+  let saveTimer = 0, snap = false, dragging = false;
 
-  /* ---------- статистика: минуты прослушивания по дням (за неделю) ---------- */
   const SKEY = "songflow_stats";
   let stats = {}; try { stats = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch {}
   const dayKey = () => new Date().toISOString().slice(0, 10);
@@ -552,9 +515,12 @@
     weekNum.textContent = Math.round(days.reduce((a, b) => a + b, 0) / 60);
   }
   renderStats();
-
   addEventListener("pagehide", saveStats);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) saveStats(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveStats();
+    else { snap = true; lastTs = performance.now(); }
+  });
+
   const ICON_PLAY  = '<svg viewBox="0 0 22 24"><path d="M4 2.5v19l17-9.5z"/></svg>';
   const ICON_PAUSE = '<svg viewBox="0 0 22 24"><rect x="3" y="2" width="5.6" height="20" rx="1.6"/><rect x="13.4" y="2" width="5.6" height="20" rx="1.6"/></svg>';
   const RING_LEN = 2 * Math.PI * 41.5;
@@ -574,7 +540,6 @@
   }
   setPlaying(false); stateEl.textContent = "Готов";
 
-  /* ---------- посимвольная заливка ---------- */
   const GRAY = .46, SOFT = .5;
   function paint(c, f, glow) {
     if (c.f === f && c.g === glow) return;
@@ -592,7 +557,7 @@
   }
   function setLineState(i, st) {
     const o = L[i]; if (o.state === st) return; o.state = st;
-    if (st === "active") return;                       // активную рисует updateActive
+    if (st === "active") return;
     const f = st === "past" ? 1 : 0;
     for (const c of o.chars) paint(c, f, false);
   }
@@ -600,7 +565,7 @@
     const start = lines[i].time;
     const nxt = i + 1 < lines.length ? lines[i + 1].time
               : (REHEARSAL ? start + 4 : (audio.duration || start + 4));
-    return Math.min(nxt - .08, start + Math.max(1.4, L[i].total * .2));   // длинная пауза после строки не растягивает заливку
+    return Math.min(nxt - .08, start + Math.max(1.4, L[i].total * .2));
   };
   function updateActive(t) {
     const o = L[active], start = lines[active].time, end = lineEnd(active);
@@ -612,7 +577,6 @@
     }
   }
 
-  /* ---------- фокус: размер, прозрачность, размытие по расстоянию ---------- */
   const OPA_FUT  = [1, .95, .7, .45, .25, .12];
   const OPA_PAST = [1, .5, .28, .16, .08, .05];
   const BLUR     = [0, .7, 1.7, 3.1, 4.4, 5.5];
@@ -626,16 +590,15 @@
     });
   }
 
-  /* ---------- плавная прокрутка: активная строка держится на одной высоте ---------- */
-  function followLyrics() {
+  function followLyrics(instant) {
     let target = 0;
     if (active >= 0) target = Math.max(0, L[active].el.offsetTop - anchorTop);
+    if (instant) { box.scrollTop = target; return; }
     const diff = target - box.scrollTop;
     if (Math.abs(diff) <= 1) box.scrollTop = target;
     else box.scrollTop += Math.sign(diff) * Math.max(1, Math.abs(diff) * .14);
   }
 
-  /* ---------- эквалайзер острова ---------- */
   function updateEq(ts, playing) {
     eqBars.forEach((b, i) => {
       const h = playing ? 7 + 17 * Math.abs(Math.sin(ts / (210 + i * 53) + i * 1.9)) * (.62 + .38 * Math.sin(ts / 870 + i)) : 7;
@@ -654,8 +617,14 @@
       for (let i = 0; i < L.length; i++) setLineState(i, i < active ? "past" : i > active ? "future" : "active");
       refreshFocus(active);
     }
+    if (snap) {
+      for (let i = 0; i < L.length; i++) L[i].state = "";
+      for (let i = 0; i < L.length; i++) setLineState(i, i < active ? "past" : i > active ? "future" : "active");
+      refreshFocus(active);
+    }
     if (active >= 0) updateActive(t);
-    followLyrics();
+    followLyrics(snap);
+    snap = false;
 
     const tot = total() || 0;
     const p = tot ? clamp(t / tot, 0, 1) : 0;
@@ -681,14 +650,23 @@
   audio.addEventListener("pause", () => { setPlaying(false); saveStats(); renderStats(); });
   audio.addEventListener("ended", () => { setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); saveStats(); renderStats(); });
 
-  const seekTo = s => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(s, 0, audio.duration); };
-  progress.addEventListener("click", e => {
-    if (!audio.duration) return;
+  const seekFromEvent = e => {
+    if (REHEARSAL || !audio.duration) return;
     const r = progress.getBoundingClientRect();
-    seekTo(clamp((e.clientX - r.left) / r.width, 0, 1) * audio.duration);
+    audio.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * audio.duration;
+  };
+  progress.addEventListener("pointerdown", e => {
+    if (REHEARSAL || !audio.duration) return;
+    dragging = true;
+    try { progress.setPointerCapture(e.pointerId); } catch {}
+    seekFromEvent(e);
+    e.preventDefault();
   });
-  $("prevBtn").onclick = () => seekTo(audio.currentTime - 10);
-  $("nextBtn").onclick = () => seekTo(audio.currentTime + 10);
+  progress.addEventListener("pointermove", e => { if (dragging) seekFromEvent(e); });
+  progress.addEventListener("pointerup", () => { dragging = false; });
+  progress.addEventListener("pointercancel", () => { dragging = false; });
+  $("prevBtn").onclick = () => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(audio.currentTime - 10, 0, audio.duration); };
+  $("nextBtn").onclick = () => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(audio.currentTime + 10, 0, audio.duration); };
 
   fit();
   if (document.fonts?.ready) document.fonts.ready.then(layoutLyrics);
