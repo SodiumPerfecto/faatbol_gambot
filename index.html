@@ -204,6 +204,45 @@
   .word { white-space: nowrap; }
   .ch { color: rgba(255,255,255,.46); }
 
+  /* ---------- поиск ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column;
+    padding: 60px 40px 24px;
+    background: rgba(11,7,11,.88);
+    backdrop-filter: blur(30px) saturate(140%);
+    -webkit-backdrop-filter: blur(30px) saturate(140%);
+  }
+  .overlay.open { display: flex; }
+  .s-bar { display: flex; gap: 10px; align-items: center; }
+  #searchInput {
+    flex: 1; height: 46px; border-radius: 999px; border: 1px solid rgba(255,255,255,.15);
+    background: rgba(255,255,255,.08); color: #fff; padding: 0 20px; font-size: 16px; outline: none;
+  }
+  #searchInput::placeholder { color: rgba(255,255,255,.35); }
+  .s-close {
+    width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,.12); color: #fff; font-size: 18px; flex: none;
+  }
+  #searchResults {
+    flex: 1; min-height: 0; overflow-y: auto; margin-top: 14px;
+    display: flex; flex-direction: column; gap: 8px; scrollbar-width: none;
+  }
+  #searchResults::-webkit-scrollbar { display: none; }
+  .s-item {
+    display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+    border-radius: 14px; background: rgba(255,255,255,.05); cursor: pointer; flex: none;
+  }
+  .s-item:active { background: rgba(255,255,255,.14); }
+  .s-item img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex: none; background: #33142a; }
+  .s-txt { flex: 1; min-width: 0; }
+  .s-t { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-a { font-size: 12px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-badge {
+    font-size: 10px; color: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 6px; padding: 2px 6px; flex: none;
+  }
+  .s-note { color: rgba(255,255,255,.5); font-size: 14px; padding: 12px; }
+
   .stage.portrait { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 58px 0 16px; }
   .stage.portrait .left  { position: static; }
   .stage.portrait .right { position: static; width: 467px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -237,6 +276,7 @@
     background: #fff; margin-top: -5.5px; box-shadow: 0 1px 4px rgba(0,0,0,.4);
   }
   .stage.portrait #vol::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; }
+  .stage.portrait .overlay { padding: 54px 16px 16px; }
 </style>
 </head>
 <body>
@@ -263,6 +303,9 @@
       <div class="p-btns">
         <button class="rbtn" id="fav" title="в избранное">
           <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.2 3 4.5 6.6 4.5c2 0 3.7 1.1 5.4 3 1.7-1.9 3.4-3 5.4-3 3.6 0 5.7 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>
+        </button>
+        <button class="rbtn" id="searchBtn" title="поиск">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
         </button>
         <button class="rbtn" id="moreBtn" title="меню">
           <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
@@ -334,6 +377,14 @@
     </div>
     <div id="lyrics"></div>
   </div>
+
+  <div class="overlay" id="searchOverlay">
+    <div class="s-bar">
+      <input id="searchInput" type="text" placeholder="Название или исполнитель…" autocomplete="off">
+      <button class="s-close" id="searchClose">✕</button>
+    </div>
+    <div id="searchResults"></div>
+  </div>
 </div>
 
 <script>
@@ -380,6 +431,7 @@
   let anchorTop = 190;
   let baseH = [];
   const L = [];
+  let lines = [];
 
   function measureLines() { baseH = L.map(o => o.inn.offsetHeight); }
   function layoutLyrics() {
@@ -437,7 +489,7 @@
 
   function parseLRC(text) {
     const out = [];
-    for (const raw of text.split("\n")) {
+    for (const raw of String(text || "").split("\n")) {
       const m = raw.match(/\[(\d+):(\d+)(?:[.:](\d+))?\]\s*(.*)/);
       if (!m) continue;
       const time = +m[1] * 60 + +m[2] + (m[3] ? +("0." + m[3]) : 0);
@@ -446,60 +498,157 @@
     }
     return out.sort((a, b) => a.time - b.time);
   }
-  const lines = parseLRC(TRACK.lrc);
 
-  lines.forEach(l => {
-    const outer = document.createElement("div"); outer.className = "line";
-    const inn = document.createElement("div"); inn.className = "line-in";
-    outer.appendChild(inn);
-    const tokens = l.text.split(/\s+/).filter(Boolean);
-    const plain = tokens.map(t => t.replace(/\*/g, ""));
-    const hasStars = tokens.some(t => t.includes("*"));
-    const last = plain.length - 1;
-    const pick = plain[last].length >= 4 ? last
-               : plain.reduce((bi, w, i) => (w.length > plain[bi].length ? i : bi), 0);
-    const chars = []; let acc = 0;
-    tokens.forEach((tok, j) => {
-      const accent = hasStars ? tok.includes("*") : j === pick;
-      const clean = tok.replace(/\*/g, "");
-      const w = document.createElement("span"); w.className = "word";
-      for (const ch of clean) {
-        const c = document.createElement("span"); c.className = "ch"; c.textContent = ch;
-        w.appendChild(c); chars.push({ el: c, accent, a: acc, f: -1, g: false }); acc += 1;
-      }
-      inn.appendChild(w);
-      if (j < tokens.length - 1) { inn.appendChild(document.createTextNode(" ")); acc += .5; }
+  function buildLines(lrcText) {
+    box.innerHTML = "";
+    L.length = 0;
+    lines = parseLRC(lrcText);
+    if (!lines.length) {
+      const n = document.createElement("div");
+      n.className = "s-note";
+      n.textContent = "Текст не найден — просто слушай";
+      box.appendChild(n);
+    }
+    lines.forEach(l => {
+      const outer = document.createElement("div"); outer.className = "line";
+      const inn = document.createElement("div"); inn.className = "line-in";
+      outer.appendChild(inn);
+      const tokens = l.text.split(/\s+/).filter(Boolean);
+      const plain = tokens.map(t => t.replace(/\*/g, ""));
+      const hasStars = tokens.some(t => t.includes("*"));
+      const last = plain.length - 1;
+      const pick = plain[last].length >= 4 ? last
+                 : plain.reduce((bi, w, i) => (w.length > plain[bi].length ? i : bi), 0);
+      const chars = []; let acc = 0;
+      tokens.forEach((tok, j) => {
+        const accent = hasStars ? tok.includes("*") : j === pick;
+        const clean = tok.replace(/\*/g, "");
+        const w = document.createElement("span"); w.className = "word";
+        for (const ch of clean) {
+          const c = document.createElement("span"); c.className = "ch"; c.textContent = ch;
+          w.appendChild(c); chars.push({ el: c, accent, a: acc, f: -1, g: false }); acc += 1;
+        }
+        inn.appendChild(w);
+        if (j < tokens.length - 1) { inn.appendChild(document.createTextNode(" ")); acc += .5; }
+      });
+      box.appendChild(outer);
+      L.push({ el: outer, inn, chars, total: acc, state: "" });
     });
-    box.appendChild(outer);
-    L.push({ el: outer, inn, chars, total: acc, state: "" });
-  });
+    baseH = [];
+    active = -1;
+    box.scrollTop = 0;
+  }
 
-  document.getElementById("title").textContent  = TRACK.title;
-  document.getElementById("artist").textContent = TRACK.artist;
-  document.getElementById("nowTitle").textContent = TRACK.artist + " · " + TRACK.title;
-  document.getElementById("cover").src = TRACK.cover;
-  document.getElementById("islCover").src = TRACK.cover;
-  document.getElementById("islTitle").textContent = TRACK.title;
-  document.getElementById("islArtist").textContent = TRACK.artist;
-
+  const $ = id => document.getElementById(id);
   const audio = new Audio(TRACK.audio);
   audio.volume = .6;
 
-  const fav = document.getElementById("fav");
+  function setTrackMeta(m) {
+    TRACK.title = m.title; TRACK.artist = m.artist; TRACK.audio = m.audio; TRACK.cover = m.cover;
+    $("title").textContent = m.title;
+    $("artist").textContent = m.artist;
+    $("nowTitle").textContent = m.artist + " · " + m.title;
+    $("cover").src = m.cover;
+    $("islCover").src = m.cover;
+    $("islTitle").textContent = m.title;
+    $("islArtist").textContent = m.artist;
+  }
+
+  /* ---------- избранное per-track ---------- */
+  let favs = []; try { favs = JSON.parse(localStorage.getItem("songflow_favs")) || []; } catch {}
+  const favKey = () => TRACK.artist + "|" + TRACK.title;
+  const fav = $("fav");
   const setFav = on => fav.classList.toggle("on", on);
-  try { setFav(localStorage.getItem("songflow_fav") === "1"); } catch {}
+  const favSync = () => setFav(favs.includes(favKey()));
   fav.onclick = () => {
-    let on = false; try { on = localStorage.getItem("songflow_fav") === "1"; localStorage.setItem("songflow_fav", on ? "0" : "1"); } catch {}
-    setFav(!on);
+    const k = favKey(), i = favs.indexOf(k);
+    if (i >= 0) favs.splice(i, 1); else favs.push(k);
+    try { localStorage.setItem("songflow_favs", JSON.stringify(favs)); } catch {}
+    favSync();
   };
 
-  const vol = document.getElementById("vol"), volBtn = document.getElementById("volBtn");
+  /* ---------- кэш треков и текстов ---------- */
+  const CKEY = "songflow_cache";
+  let cache = {}; try { cache = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch {}
+  const cacheGet = k => cache[k] || null;
+  function cacheSet(k, v) {
+    cache[k] = Object.assign({}, v, { ts: Date.now() });
+    const keys = Object.keys(cache);
+    if (keys.length > 60) { keys.sort((a, b) => cache[a].ts - cache[b].ts); delete cache[keys[0]]; }
+    try { localStorage.setItem(CKEY, JSON.stringify(cache)); } catch {}
+  }
+
+  /* ---------- LRCLIB ---------- */
+  async function fetchLRC(artist, title) {
+    try {
+      let r = await fetch("https://lrclib.net/api/get?artist_name=" + encodeURIComponent(artist) + "&track_name=" + encodeURIComponent(title));
+      if (r.ok) { const j = await r.json(); if (j && j.syncedLyrics) return j.syncedLyrics; }
+      r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(artist + " " + title));
+      if (r.ok) { const j = await r.json(); const hit = (j || [])[0]; if (hit && hit.syncedLyrics) return hit.syncedLyrics; }
+    } catch {}
+    return null;
+  }
+
+  /* ---------- поиск iTunes ---------- */
+  const overlay = $("searchOverlay"), searchInput = $("searchInput"), results = $("searchResults");
+  let searchTimer = 0;
+  $("searchBtn").onclick = () => { overlay.classList.add("open"); setTimeout(() => searchInput.focus(), 60); };
+  $("searchClose").onclick = () => overlay.classList.remove("open");
+  searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(doSearch, 400);
+  });
+  async function doSearch() {
+    const q = searchInput.value.trim();
+    if (q.length < 2) { results.innerHTML = ""; return; }
+    results.innerHTML = '<div class="s-note">Ищем…</div>';
+    try {
+      const r = await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=12&term=" + encodeURIComponent(q));
+      const j = await r.json();
+      results.innerHTML = "";
+      const list = j.results || [];
+      if (!list.length) { results.innerHTML = '<div class="s-note">Ничего не нашли</div>'; return; }
+      list.forEach(addResult);
+    } catch {
+      results.innerHTML = '<div class="s-note">API не ответил, попробуй ещё раз</div>';
+    }
+  }
+  function addResult(it) {
+    if (!it.previewUrl) return;
+    const div = document.createElement("div"); div.className = "s-item";
+    div.innerHTML = '<img alt=""><div class="s-txt"><div class="s-t"></div><div class="s-a"></div></div><span class="s-badge">30s</span>';
+    div.querySelector("img").src = it.artworkUrl100 || "";
+    div.querySelector(".s-t").textContent = it.trackName || "—";
+    div.querySelector(".s-a").textContent = it.artistName || "—";
+    div.onclick = () => loadTrack({
+      title: it.trackName || "—",
+      artist: it.artistName || "—",
+      audio: it.previewUrl,
+      cover: (it.artworkUrl100 || "").replace("100x100bb", "600x600bb")
+    });
+    results.appendChild(div);
+  }
+  async function loadTrack(m) {
+    const key = m.artist + "|" + m.title;
+    let lrc = null;
+    const c = cacheGet(key);
+    if (c && c.lrc != null) lrc = c.lrc;
+    else { lrc = await fetchLRC(m.artist, m.title); cacheSet(key, { lrc }); }
+    setTrackMeta(m);
+    buildLines(lrc);
+    favSync();
+    layoutLyrics();
+    overlay.classList.remove("open");
+    audio.src = m.audio;
+    audio.play().catch(() => {});
+  }
+
+  const vol = $("vol"), volBtn = $("volBtn");
   const setVolFill = () => vol.style.setProperty("--v", (vol.value * 100) + "%");
   vol.oninput = () => { audio.volume = +vol.value; audio.muted = false; volBtn.classList.remove("muted"); setVolFill(); };
   volBtn.onclick = () => { audio.muted = !audio.muted; volBtn.classList.toggle("muted", audio.muted); };
   setVolFill();
 
-  const $ = id => document.getElementById(id);
   const bar = $("bar"), playBtn = $("playBtn"), curEl = $("cur"), remEl = $("rem"), nowTime = $("nowTime");
   const weekNum = $("weekNum"), ringArc = $("ringArc"), ringPct = $("ringPct"), stateEl = $("state");
   const progress = $("progress"), island = $("island"), eqBars = [...document.querySelectorAll("#islEq i")];
@@ -672,6 +821,9 @@
   $("prevBtn").onclick = () => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(audio.currentTime - 10, 0, audio.duration); };
   $("nextBtn").onclick = () => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(audio.currentTime + 10, 0, audio.duration); };
 
+  setTrackMeta(TRACK);
+  buildLines(TRACK.lrc);
+  favSync();
   fit();
   if (document.fonts?.ready) document.fonts.ready.then(layoutLyrics);
   requestAnimationFrame(tick);
