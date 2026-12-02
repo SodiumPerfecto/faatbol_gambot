@@ -405,11 +405,11 @@
             <input id="vol" type="range" min="0" max="1" step="0.01" value="0.6">
           </div>
           <div class="c-mid">
-            <button class="ctl" id="prevBtn" title="−10 сек">
+            <button class="ctl" id="prevBtn" title="предыдущий трек">
               <svg viewBox="0 0 24 24"><path d="M11 6v12L2 12zM22 6v12l-9-6z"/></svg>
             </button>
             <button class="ctl" id="playBtn"></button>
-            <button class="ctl" id="nextBtn" title="+10 сек">
+            <button class="ctl" id="nextBtn" title="следующий трек">
               <svg viewBox="0 0 24 24"><path d="M13 6v12l9-6zM2 6v12l9-6z"/></svg>
             </button>
           </div>
@@ -515,7 +515,8 @@
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   try { tg?.setHeaderColor?.("#0b070b"); tg?.setBackgroundColor?.("#0b070b"); } catch {}
 
-  const DEFAULT_QUERY = "Alex G I Wait For You";
+  const DEFAULT_QUERY = "xxxtentacion moonlight";
+  const FALLBACK_QUERY = "lil peep nuts";
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← вставь СВОЙ домен Vercel
 
@@ -524,6 +525,15 @@
   const nowCard = $("nowCard"), nowCover = $("nowCover");
   let anchorTop = 190, baseH = [], lines = [];
   const L = [];
+
+  /* ---------- очередь воспроизведения ---------- */
+  let queue = [], queueIndex = -1;
+  function setQueue(list, index) { queue = list.slice(); queueIndex = index; }
+  function stepQueue(dir) {
+    if (!queue.length) return;
+    queueIndex = (queueIndex + dir + queue.length) % queue.length;
+    loadTrack(Object.assign({}, queue[queueIndex]), true);
+  }
 
   /* ---------- динамический акцент из цвета клипа ---------- */
   let ACCENT = { r: 238, g: 32, b: 90 };
@@ -619,7 +629,9 @@
             if (mutedByUnlock) { mutedByUnlock = false; yt.unMute(); volBtn.classList.remove("muted"); }
             setPlaying(true);
           } else if (e.data === YT_ENDED) {
-            setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); saveStats(); renderStats();
+            setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot");
+            saveStats(); renderStats();
+            stepQueue(1);
           } else if (e.data === YT_BUFFERING) {
             stateEl.textContent = "Гружу…"; stateEl.classList.remove("hot");
           } else setPlaying(false);
@@ -632,7 +644,13 @@
 
   audioEl.addEventListener("play",  () => { if (mode() === "audius") setPlaying(true); });
   audioEl.addEventListener("pause", () => { if (mode() === "audius") { setPlaying(false); saveStats(); renderStats(); } });
-  audioEl.addEventListener("ended", () => { if (mode() === "audius") { setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); saveStats(); renderStats(); } });
+  audioEl.addEventListener("ended", () => {
+    if (mode() === "audius") {
+      setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot");
+      saveStats(); renderStats();
+      stepQueue(1);
+    }
+  });
 
   const isPlaying = () => REHEARSAL ? document.body.classList.contains("playing")
                   : mode() === "yt" ? ytState === YT_PLAYING
@@ -875,7 +893,8 @@
       listEl.innerHTML = '<div class="s-note">Пока пусто. Нажми сердечко на треке — и он поселится здесь навсегда.</div>';
       return;
     }
-    favs.slice().reverse().forEach(m => {
+    const list = favs.slice().reverse();
+    list.forEach((m, i) => {
       const div = document.createElement("div"); div.className = "s-item";
       div.innerHTML = '<img alt=""><div class="s-txt"><div class="s-t"></div><div class="s-a"></div></div><span class="s-badge"></span>';
       div.querySelector("img").src = m.cover || "";
@@ -884,7 +903,7 @@
       const b = div.querySelector(".s-badge");
       if (m.source === "audius") { b.textContent = "без рекламы"; b.classList.add("free"); }
       else b.textContent = "youtube";
-      div.onclick = () => { setTab("home"); loadTrack(Object.assign({}, m), true); };
+      div.onclick = () => { setTab("home"); setQueue(list, i); loadTrack(Object.assign({}, m), true); };
       listEl.appendChild(div);
     });
   }
@@ -992,6 +1011,11 @@
     if (parts.length >= 2) return { artist: parts[0].trim(), title: parts.slice(1).join(" - ").trim() };
     return { artist: "", title: String(t).trim() };
   }
+  const normalize = it => {
+    if (it.source !== "yt") return it;
+    const st = splitTitle(it.title);
+    return Object.assign({}, it, { artist: st.artist || it.artist || "—", title: st.artist ? st.title : it.title });
+  };
   const fmtDur = s => (s == null || s < 0) ? "live" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
   async function loadTrack(m, autoplay) {
@@ -1038,20 +1062,16 @@
   }
 
   async function bootDefault() {
-    const items = await youtubeSearch(DEFAULT_QUERY);
+    let items = await youtubeSearch(DEFAULT_QUERY);
+    if (!items.length) items = await youtubeSearch(FALLBACK_QUERY);
     if (!items.length) return;
-    const it = items[0];
-    const st = splitTitle(it.title);
-    loadTrack({
-      source: "yt", videoId: it.videoId, cover: it.cover,
-      artist: st.artist || it.artist || "—",
-      title: st.artist ? st.title : it.title,
-      duration: it.duration
-    }, false);
+    queue = items.map(normalize);
+    queueIndex = 0;
+    loadTrack(Object.assign({}, queue[0]), false);
   }
 
   const overlay = $("searchOverlay"), searchInput = $("searchInput"), results = $("searchResults");
-  let searchTimer = 0;
+  let searchTimer = 0, searchQueue = [];
   $("searchBtn").onclick = () => { overlay.classList.add("open"); setTimeout(() => searchInput.focus(), 60); };
   $("searchClose").onclick = () => overlay.classList.remove("open");
   searchInput.addEventListener("input", () => {
@@ -1063,19 +1083,23 @@
     if (q.length < 2) { results.innerHTML = ""; return; }
     results.innerHTML = '<div class="s-note">Ищем сразу в двух мирах…</div>';
     const [yts, au] = await Promise.all([youtubeSearch(q), audiusSearch(q)]);
+    searchQueue = yts.concat(au).map(normalize);
     results.innerHTML = "";
-    if (!yts.length && !au.length) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
-    yts.forEach(addResult);
-    if (yts.length && au.length) {
-      const sep = document.createElement("div");
-      sep.className = "s-sep";
-      sep.textContent = "Ниже — чистый звук без рекламы";
-      results.appendChild(sep);
-    }
-    au.forEach(addResult);
+    if (!searchQueue.length) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
+    let sepDone = false;
+    searchQueue.forEach((it, i) => {
+      if (it.source === "audius" && !sepDone && yts.length) {
+        const sep = document.createElement("div");
+        sep.className = "s-sep";
+        sep.textContent = "Ниже — чистый звук без рекламы";
+        results.appendChild(sep);
+        sepDone = true;
+      }
+      addResult(it, i);
+    });
     if (!results.children.length) results.innerHTML = '<div class="s-note">Ничего не нашли</div>';
   }
-  function addResult(it) {
+  function addResult(it, idx) {
     if (it.source === "yt" && !it.videoId) return;
     if (it.source === "audius" && !it.stream) return;
     const div = document.createElement("div"); div.className = "s-item";
@@ -1086,7 +1110,7 @@
     const badge = div.querySelector(".s-badge");
     if (it.source === "audius") { badge.textContent = "без рекламы"; badge.classList.add("free"); }
     else badge.textContent = fmtDur(it.duration);
-    div.onclick = () => loadTrack(Object.assign({}, it), true);
+    div.onclick = () => { setQueue(searchQueue, idx); loadTrack(Object.assign({}, it), true); };
     results.appendChild(div);
   }
 
@@ -1284,8 +1308,8 @@
   };
   progress.addEventListener("pointerup", endDrag);
   progress.addEventListener("pointercancel", endDrag);
-  $("prevBtn").onclick = () => seekTo(now() - 10);
-  $("nextBtn").onclick = () => seekTo(now() + 10);
+  $("prevBtn").onclick = () => stepQueue(-1);
+  $("nextBtn").onclick = () => stepQueue(1);
 
   buildLines("", false);
   favSync();
