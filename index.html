@@ -644,18 +644,35 @@
   requestAnimationFrame(drawStars);
 
   /* ---------- нормализация названий для поиска текста ---------- */
-  const TAG_RE = /official|video|audio|clip|lyric|visual|prod|премьера|клип|live|concert|remaster|remix|edit|version|radio|extended|mono|stereo|hq|hd|4k|8d|slowed|reverb|sped|speed|mv|мв|лизинг|official\s*music/i;
-  function cleanTitle(t) {
-    let s = String(t);
-    s = s.replace(/\(([^)]*)\)/g, (m, inner) => TAG_RE.test(inner) || /feat|ft\b/i.test(inner) ? " " : m);
-    s = s.replace(/\[([^\]]*)\]/g, (m, inner) => TAG_RE.test(inner) ? " " : m);
-    s = s.replace(/\b(feat|ft)\.?\s+[^,(]*/gi, " ");
-    s = s.replace(/\|\s*official.*$/i, " ");
-    s = s.replace(/\b(official\s*(music\s*)?(video|audio)|music\s*video|lyric\s*video|visualizer|премьера\s*клипа)\b/gi, " ");
-    s = s.replace(/\(\s*\)/g, " ");
-    s = s.replace(/\s{2,}/g, " ").trim();
-    s = s.replace(/[\s\-–—:,;]+$/, "").trim();
-    return s;
+  /* ---------- извлечение ключевых слов из названия ---------- */
+  const STOP_WORDS = new Set([
+    'official','video','audio','music','lyric','lyrics','visual','visualizer',
+    'prod','producer','produced','by','feat','ft','featuring','with','vs',
+    'remix','edit','version','radio','extended','clean','explicit','dirty',
+    'remaster','remastered','live','concert','performance','acoustic','studio',
+    'hq','hd','4k','8k','8d','mono','stereo','flac','mp3','wav',
+    'slowed','reverb','sped','speed','loop','nightcore','daycore',
+    'premiere','премьера','клип','клипа','mv','мв','single','track','song','type','beat'
+  ]);
+  function extractKeywords(title) {
+    let t = String(title)
+      .replace(/\(([^)]*)\)/g, (m, inner) => {
+        const w = inner.toLowerCase().split(/[\s\-–—,]+/);
+        const stop = w.filter(s => STOP_WORDS.has(s.replace(/[^a-zа-яё]/gi,''))).length;
+        return stop / Math.max(w.length,1) > 0.5 ? ' ' : ' ' + inner + ' ';
+      })
+      .replace(/\[([^\]]*)\]/g, (m, inner) => {
+        const w = inner.toLowerCase().split(/[\s\-–—,]+/);
+        const stop = w.filter(s => STOP_WORDS.has(s.replace(/[^a-zа-яё]/gi,''))).length;
+        return stop / Math.max(w.length,1) > 0.5 ? ' ' : ' ' + inner + ' ';
+      })
+      .replace(/\b(feat|ft)\.?\s+[^\s,;]+(\s+[^\s,;]+)?/gi, ' ')
+      .replace(/\|\s*official.*$/i, ' ');
+    return [...new Set(
+      t.split(/[\s\-–—|:;,.]+/)
+       .map(s => s.replace(/[^a-zа-яёA-ZА-ЯЁ0-9]/g,'').toLowerCase())
+       .filter(s => s.length > 2 && !STOP_WORDS.has(s) && !/^\d+$/.test(s))
+    )];
   }
   function cleanArtist(a) {
     let s = String(a);
@@ -678,8 +695,11 @@
   }
 
   async function fetchPlain(artist, title) {
+    const ca = cleanArtist(artist);
+    const core = extractKeywords(title).join(' ');
+    if (!core) return null;
     try {
-      const r = await fetch("https://api.lyrics.ovh/v1/" + encodeURIComponent(artist) + "/" + encodeURIComponent(title));
+      const r = await fetch("https://api.lyrics.ovh/v1/" + encodeURIComponent(ca) + "/" + encodeURIComponent(core));
       if (r.ok) { const j = await r.json(); if (j && j.lyrics) return j.lyrics; }
     } catch {}
     return null;
@@ -818,20 +838,30 @@
   }
 
   async function fetchLRC(artist, title) {
-    const ca = cleanArtist(artist), ct = cleanTitle(title);
+    const ca = cleanArtist(artist);
+    const kw = extractKeywords(title);
+    if (!kw.length) return null;
+    const core = kw.join(' ');
     try {
-      let r = await fetch("https://lrclib.net/api/get?artist_name=" + encodeURIComponent(ca) + "&track_name=" + encodeURIComponent(ct));
+      // 1. Точный запрос по ядру
+      let r = await fetch("https://lrclib.net/api/get?artist_name=" + encodeURIComponent(ca) + "&track_name=" + encodeURIComponent(core));
       if (r.ok) { const j = await r.json(); if (j && j.syncedLyrics) return j.syncedLyrics; }
-      r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(ca + " " + ct));
+      // 2. Нечёткий поиск + сортировка по совпадению ключевых слов
+      r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(ca + " " + core));
       if (r.ok) {
-        const j = (await r.json()) || [];
-        const low = ct.toLowerCase();
-        const lead = ca.split("&")[0].trim().toLowerCase();
-        const hit =
-          j.find(x => x.syncedLyrics && cleanTitle(x.trackName || "").toLowerCase() === low && cleanArtist(x.artistName || "").toLowerCase().includes(lead)) ||
-          j.find(x => x.syncedLyrics && cleanTitle(x.trackName || "").toLowerCase() === low) ||
-          j.find(x => x.syncedLyrics);
-        if (hit && hit.syncedLyrics) return hit.syncedLyrics;
+        const list = (await r.json()) || [];
+        const scored = list
+          .filter(x => x.syncedLyrics)
+          .map(x => {
+            const tn = (x.trackName || '').toLowerCase();
+            const an = (x.artistName || '').toLowerCase();
+            const titleScore = kw.filter(k => tn.includes(k)).length;
+            const artistMatch = an.includes(ca.toLowerCase().split('&')[0].trim()) ? 1 : 0;
+            return { item: x, score: titleScore * 2 + artistScore };
+          })
+          .filter(x => x.score > 0)
+          .sort((a, b) => b.score - a.score);
+        if (scored.length) return scored[0].item.syncedLyrics;
       }
     } catch {}
     return null;
