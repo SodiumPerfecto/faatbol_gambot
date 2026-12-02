@@ -690,8 +690,8 @@
     const H = box.clientHeight, sh = parseFloat(stage.style.height);
     anchorTop = portrait ? 60 : Math.round(sh / 2 - 153);
     box.style.setProperty("--lw", Math.min(550, box.clientWidth - 8) + "px");
-    box.style.paddingTop = (portrait ? 12 : anchorTop - 16) + "px");
-    box.style.paddingBottom = Math.max(0, H - anchorTop - 60) + "px");
+    box.style.paddingTop = (portrait ? 12 : anchorTop - 16) + "px";
+    box.style.paddingBottom = Math.max(0, H - anchorTop - 60) + "px";
     box.style.setProperty("--m0", (portrait ? 0 : Math.max(0, anchorTop - 94)) + "px");
     box.style.setProperty("--m1", (portrait ? 10 : anchorTop - 28) + "px");
     measureLines(); refreshFocus(active);
