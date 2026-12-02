@@ -248,9 +248,13 @@
   }
   #searchResults {
     flex: 1; min-height: 0; overflow-y: auto; margin-top: 14px;
-    display: flex; flex-direction: column; gap: 8px; scrollbar-width: none;
+    display: flex; flex-direction: column; gap: 8px;
+    scrollbar-width: thin; scrollbar-color: rgba(238,32,90,.55) rgba(255,255,255,.06);
   }
-  #searchResults::-webkit-scrollbar { display: none; }
+  #searchResults::-webkit-scrollbar { width: 6px; }
+  #searchResults::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 999px; }
+  #searchResults::-webkit-scrollbar-thumb { background: rgba(238,32,90,.55); border-radius: 999px; }
+  #searchResults::-webkit-scrollbar-thumb:hover { background: rgba(238,32,90,.85); }
   .s-item {
     display: flex; align-items: center; gap: 12px; padding: 8px 10px;
     border-radius: 14px; background: rgba(255,255,255,.05); cursor: pointer; flex: none;
@@ -265,6 +269,10 @@
     border-radius: 6px; padding: 2px 6px; flex: none; font-variant-numeric: tabular-nums;
   }
   .s-badge.free { color: var(--pink); border-color: rgba(238,32,90,.55); }
+  .s-sep {
+    padding: 12px 12px 2px; font-size: 11px; font-weight: 700; letter-spacing: .8px;
+    text-transform: uppercase; color: rgba(238,32,90,.75); flex: none;
+  }
   .s-note { color: rgba(255,255,255,.5); font-size: 14px; padding: 12px; }
 
   .stage.portrait { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 58px 0 16px; }
@@ -427,7 +435,6 @@
   let anchorTop = 190, baseH = [], lines = [];
   const L = [];
 
-  /* ===== два источника: YouTube (iframe) и Audius (чистый аудио-поток) ===== */
   const audioEl = new Audio();
   audioEl.preload = "metadata";
   const mode = () => TRACK.source || "yt";
@@ -668,7 +675,6 @@
     return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   }
 
-  /* ---- YouTube через наш сервер ---- */
   async function youtubeSearch(q) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -687,7 +693,6 @@
     return [];
   }
 
-  /* ---- Audius напрямую (без рекламы, полные файлы) ---- */
   let audiusHost = null;
   async function audiusDiscover() {
     const r = await withTimeout(fetch("https://api.audius.co"), 6000);
@@ -713,7 +718,6 @@
     } catch { audiusHost = null; return []; }
   }
 
-  const vidFrom = it => it.videoId || null;
   function splitTitle(t) {
     const parts = String(t).split(" - ");
     if (parts.length >= 2) return { artist: parts[0].trim(), title: parts.slice(1).join(" - ").trim() };
@@ -775,11 +779,17 @@
     const q = searchInput.value.trim();
     if (q.length < 2) { results.innerHTML = ""; return; }
     results.innerHTML = '<div class="s-note">Ищем сразу в двух мирах…</div>';
-    const [au, yts] = await Promise.all([audiusSearch(q), youtubeSearch(q)]);
-    const items = au.concat(yts);
+    const [yts, au] = await Promise.all([youtubeSearch(q), audiusSearch(q)]);
     results.innerHTML = "";
-    if (!items.length) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
-    items.forEach(addResult);
+    if (!yts.length && !au.length) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
+    yts.forEach(addResult);
+    if (yts.length && au.length) {
+      const sep = document.createElement("div");
+      sep.className = "s-sep";
+      sep.textContent = "Ниже — чистый звук без рекламы";
+      results.appendChild(sep);
+    }
+    au.forEach(addResult);
     if (!results.children.length) results.innerHTML = '<div class="s-note">Ничего не нашли</div>';
   }
   function addResult(it) {
