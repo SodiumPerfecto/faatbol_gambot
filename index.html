@@ -6,7 +6,7 @@
 <title>SongFlow</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root { --accent: #7b8496; --accent-rgb: 123,132,150; }
+  :root { --accent: #7b8496; --accent-rgb: 123,132,150; --glow: rgba(70,78,96,.5); --glow2: rgba(40,46,58,.45); }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: #0b070b; }
   html, body { height: 100%; }
@@ -21,9 +21,9 @@
   .amb {
     position: fixed; inset: 0; z-index: -2; pointer-events: none;
     background:
-      radial-gradient(ellipse 85% 95% at 93% 108%, var(--glow, rgba(104,3,32,.95)) 0%, transparent 70%),
-      radial-gradient(ellipse 42% 75% at 101% 48%, var(--glow2, rgba(60,4,20,.85)) 0%, transparent 78%),
-      radial-gradient(ellipse 55% 42% at 52% 112%, var(--glow2, rgba(64,8,30,.75)) 0%, transparent 75%);
+      radial-gradient(ellipse 85% 95% at 93% 108%, var(--glow) 0%, transparent 70%),
+      radial-gradient(ellipse 42% 75% at 101% 48%, var(--glow2) 0%, transparent 78%),
+      radial-gradient(ellipse 55% 42% at 52% 112%, var(--glow2) 0%, transparent 75%);
     animation: ambpulse 9s ease-in-out infinite;
   }
   @keyframes ambpulse {
