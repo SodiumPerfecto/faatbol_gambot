@@ -64,6 +64,12 @@
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: 100%; height: 130%; border: 0;
   }
+  .now #nowCover {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none;
+  }
+  .now.audius #nowCover { display: block; }
+  .now.audius #ytbox, .now.audius iframe { display: none; }
   .now::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 28%, transparent 70%, rgba(0,0,0,.35) 100%);
@@ -258,6 +264,7 @@
     font-size: 10px; color: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.2);
     border-radius: 6px; padding: 2px 6px; flex: none; font-variant-numeric: tabular-nums;
   }
+  .s-badge.free { color: var(--pink); border-color: rgba(238,32,90,.55); }
   .s-note { color: rgba(255,255,255,.5); font-size: 14px; padding: 12px; }
 
   .stage.portrait { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 58px 0 16px; }
@@ -309,8 +316,9 @@
   </div>
 
   <div class="left">
-    <div class="card now">
+    <div class="card now" id="nowCard">
       <div id="ytbox"></div>
+      <img id="nowCover" alt="">
       <div class="badge"><span class="bars3"><i></i><i></i><i></i></span>Сейчас играет</div>
       <div class="tap-hint" id="tapHint"><span class="th-play">▶</span> Тапни по клипу, чтобы начать</div>
     </div>
@@ -415,8 +423,14 @@
 
   const $ = id => document.getElementById(id);
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
+  const nowCard = $("nowCard"), nowCover = $("nowCover");
   let anchorTop = 190, baseH = [], lines = [];
   const L = [];
+
+  /* ===== два источника: YouTube (iframe) и Audius (чистый аудио-поток) ===== */
+  const audioEl = new Audio();
+  audioEl.preload = "metadata";
+  const mode = () => TRACK.source || "yt";
 
   let yt = null, ytReady = false, ytState = -1;
   let unlockPending = false, mutedByUnlock = false, startedOnce = false;
@@ -434,50 +448,47 @@
         onReady: () => { ytReady = true; applyVolume(); bootDefault(); },
         onStateChange: e => {
           ytState = e.data;
+          if (mode() !== "yt") return;
           if (e.data === YT_PLAYING) {
-            startedOnce = true;
-            unlockPending = false;
-            tapHint.classList.remove("show");
+            startedOnce = true; unlockPending = false; tapHint.classList.remove("show");
             if (mutedByUnlock) { mutedByUnlock = false; yt.unMute(); volBtn.classList.remove("muted"); }
             setPlaying(true);
           } else if (e.data === YT_ENDED) {
-            setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot");
-            saveStats(); renderStats();
+            setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); saveStats(); renderStats();
           } else if (e.data === YT_BUFFERING) {
             stateEl.textContent = "Гружу…"; stateEl.classList.remove("hot");
-          } else {
-            setPlaying(false);
-          }
+          } else setPlaying(false);
         },
-        onError: () => { stateEl.textContent = "Клип недоступен"; stateEl.classList.remove("hot"); }
+        onError: () => { if (mode() === "yt") { stateEl.textContent = "Клип недоступен"; stateEl.classList.remove("hot"); } }
       }
     });
-    try {
-      const f = yt.getIframe();
-      if (f) f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
-    } catch {}
+    try { const f = yt.getIframe(); if (f) f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture"); } catch {}
   };
 
-  const isPlaying = () => REHEARSAL ? document.body.classList.contains("playing") : ytState === YT_PLAYING;
+  audioEl.addEventListener("play",  () => { if (mode() === "audius") setPlaying(true); });
+  audioEl.addEventListener("pause", () => { if (mode() === "audius") { setPlaying(false); saveStats(); renderStats(); } });
+  audioEl.addEventListener("ended", () => { if (mode() === "audius") { setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); saveStats(); renderStats(); } });
+
+  const isPlaying = () => REHEARSAL ? document.body.classList.contains("playing")
+                  : mode() === "yt" ? ytState === YT_PLAYING
+                  : (!audioEl.paused && !audioEl.ended);
   let dragTime = null;
-  const now   = () => REHEARSAL ? (performance.now() - t0) / 1000
-                  : (dragTime != null ? dragTime
-                  : (ytReady && yt.getCurrentTime ? (yt.getCurrentTime() || 0) : 0));
-  const total = () => REHEARSAL ? (lines[lines.length - 1]?.time || 0) : (ytReady && yt.getDuration ? (yt.getDuration() || 0) : 0);
+  const now = () => REHEARSAL ? (performance.now() - t0) / 1000
+                : (dragTime != null ? dragTime
+                : mode() === "yt" ? (ytReady && yt.getCurrentTime ? (yt.getCurrentTime() || 0) : 0)
+                : (audioEl.currentTime || 0));
+  const total = () => REHEARSAL ? (lines[lines.length - 1]?.time || 0)
+                : mode() === "yt" ? (ytReady && yt.getDuration ? (yt.getDuration() || 0) : 0)
+                : (audioEl.duration || 0);
 
   function requestPlay() {
+    if (mode() === "audius") { audioEl.play().catch(() => {}); return; }
     if (!ytReady) return;
     if (!startedOnce) { mutedByUnlock = true; yt.mute(); }
     yt.playVideo();
     unlockPending = true;
-    setTimeout(() => {
-      if (unlockPending && ytState !== YT_PLAYING) {
-        mutedByUnlock = true; yt.mute(); yt.playVideo();
-      }
-    }, 600);
-    setTimeout(() => {
-      if (!startedOnce && ytState !== YT_PLAYING) tapHint.classList.add("show");
-    }, 1400);
+    setTimeout(() => { if (unlockPending && ytState !== YT_PLAYING) { mutedByUnlock = true; yt.mute(); yt.playVideo(); } }, 600);
+    setTimeout(() => { if (!startedOnce && ytState !== YT_PLAYING) tapHint.classList.add("show"); }, 1400);
   }
 
   function measureLines() { baseH = L.map(o => o.inn.offsetHeight); }
@@ -545,7 +556,6 @@
     return out.sort((a, b) => a.time - b.time);
   }
 
-  /* ---- обычный текст -> псевдо-LRC: тайминги по слогам ---- */
   async function fetchPlain(artist, title) {
     try {
       const r = await fetch("https://api.lyrics.ovh/v1/" + encodeURIComponent(artist) + "/" + encodeURIComponent(title));
@@ -609,14 +619,17 @@
     box.scrollTop = 0;
   }
 
-  const TRACK = { title: "—", artist: "—", videoId: "", cover: "" };
+  const TRACK = { title: "—", artist: "—", videoId: "", cover: "", source: "yt", stream: "" };
   function setTrackMeta(m) {
-    TRACK.title = m.title; TRACK.artist = m.artist; TRACK.videoId = m.videoId; TRACK.cover = m.cover;
+    TRACK.title = m.title; TRACK.artist = m.artist; TRACK.videoId = m.videoId || "";
+    TRACK.cover = m.cover; TRACK.source = m.source || "yt"; TRACK.stream = m.stream || "";
     $("title").textContent = m.title;
     $("artist").textContent = m.artist;
     $("islCover").src = m.cover;
     $("islTitle").textContent = m.title;
     $("islArtist").textContent = m.artist;
+    nowCard.classList.toggle("audius", TRACK.source === "audius");
+    if (TRACK.source === "audius") nowCover.src = m.cover;
   }
 
   let favs = []; try { favs = JSON.parse(localStorage.getItem("songflow_favs")) || []; } catch {}
@@ -654,27 +667,53 @@
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   }
-  async function pipedSearch(q) {
+
+  /* ---- YouTube через наш сервер ---- */
+  async function youtubeSearch(q) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const r = await withTimeout(fetch(SEARCH_API + "/api/search?q=" + encodeURIComponent(q)), 12000);
         if (r.ok) {
           const j = await r.json();
           const items = (j.items || []).map(x => ({
-            videoId: x.videoId, title: x.title, uploaderName: x.artist,
-            thumbnail: x.cover, duration: x.dur
+            source: "yt", videoId: x.videoId, title: x.title, artist: x.artist,
+            cover: x.cover, duration: x.dur
           }));
           if (items.length) return items;
         }
       } catch {}
       await new Promise(r => setTimeout(r, 700));
     }
-    return null;
+    return [];
   }
-  const vidFrom = it => {
-    const m = String(it.url || "").match(/[?&]v=([\w-]{6,})/) || String(it.url || "").match(/\/watch\/([\w-]{6,})/);
-    return m ? m[1] : (it.videoId || null);
-  };
+
+  /* ---- Audius напрямую (без рекламы, полные файлы) ---- */
+  let audiusHost = null;
+  async function audiusDiscover() {
+    const r = await withTimeout(fetch("https://api.audius.co"), 6000);
+    const j = await r.json();
+    const hs = j.data || [];
+    if (!hs.length) throw new Error("no hosts");
+    audiusHost = hs[Math.floor(Math.random() * hs.length)];
+  }
+  async function audiusSearch(q) {
+    try {
+      if (!audiusHost) await audiusDiscover();
+      const r = await withTimeout(fetch(audiusHost + "/v1/tracks/search?query=" + encodeURIComponent(q) + "&limit=10&app_name=SongFlow"), 8000);
+      if (!r.ok) throw new Error("search " + r.status);
+      const j = await r.json();
+      return (j.data || []).map(t => ({
+        source: "audius",
+        stream: audiusHost + "/v1/tracks/" + t.id + "/stream?app_name=SongFlow",
+        title: t.title || "—",
+        artist: (t.user && t.user.name) || "—",
+        cover: (t.artwork && (t.artwork["400x400"] || t.artwork["150x150"])) || "",
+        duration: t.duration || 0
+      }));
+    } catch { audiusHost = null; return []; }
+  }
+
+  const vidFrom = it => it.videoId || null;
   function splitTitle(t) {
     const parts = String(t).split(" - ");
     if (parts.length >= 2) return { artist: parts[0].trim(), title: parts.slice(1).join(" - ").trim() };
@@ -695,26 +734,30 @@
       }
       cacheSet(key, { lrc, pseudo });
     }
+    if (m.source === "audius") { if (ytReady) yt.pauseVideo(); }
+    else { audioEl.pause(); }
     setTrackMeta(m);
     buildLines(lrc, pseudo);
     favSync();
     layoutLyrics();
     overlay.classList.remove("open");
-    if (ytReady && m.videoId) {
+    if (m.source === "audius") {
+      audioEl.src = m.stream;
+      audioEl.load();
+      if (autoplay) audioEl.play().catch(() => {});
+    } else if (ytReady && m.videoId) {
       if (autoplay) { yt.loadVideoById({ videoId: m.videoId, startSeconds: 0 }); requestPlay(); }
       else yt.cueVideoById({ videoId: m.videoId, startSeconds: 0 });
     }
   }
   async function bootDefault() {
-    const items = await pipedSearch(DEFAULT_QUERY);
-    if (!items || !items.length) return;
+    const items = await youtubeSearch(DEFAULT_QUERY);
+    if (!items.length) return;
     const it = items[0];
-    const vid = vidFrom(it); if (!vid) return;
     const st = splitTitle(it.title);
     loadTrack({
-      videoId: vid,
-      cover: it.thumbnail || "",
-      artist: st.artist || it.uploaderName || "—",
+      source: "yt", videoId: it.videoId, cover: it.cover,
+      artist: st.artist || it.artist || "—",
       title: st.artist ? st.title : it.title,
       duration: it.duration
     }, false);
@@ -731,46 +774,44 @@
   async function doSearch() {
     const q = searchInput.value.trim();
     if (q.length < 2) { results.innerHTML = ""; return; }
-    results.innerHTML = '<div class="s-note">Ищем…</div>';
-    const items = await pipedSearch(q);
+    results.innerHTML = '<div class="s-note">Ищем сразу в двух мирах…</div>';
+    const [au, yts] = await Promise.all([audiusSearch(q), youtubeSearch(q)]);
+    const items = au.concat(yts);
     results.innerHTML = "";
-    if (!items) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
+    if (!items.length) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
     items.forEach(addResult);
     if (!results.children.length) results.innerHTML = '<div class="s-note">Ничего не нашли</div>';
   }
   function addResult(it) {
-    const vid = vidFrom(it); if (!vid) return;
+    if (it.source === "yt" && !it.videoId) return;
+    if (it.source === "audius" && !it.stream) return;
     const div = document.createElement("div"); div.className = "s-item";
     div.innerHTML = '<img alt=""><div class="s-txt"><div class="s-t"></div><div class="s-a"></div></div><span class="s-badge"></span>';
-    div.querySelector("img").src = it.thumbnail || "";
+    div.querySelector("img").src = it.cover || "";
     div.querySelector(".s-t").textContent = it.title || "—";
-    div.querySelector(".s-a").textContent = it.uploaderName || "—";
-    div.querySelector(".s-badge").textContent = fmtDur(it.duration);
-    div.onclick = () => {
-      const st = splitTitle(it.title);
-      loadTrack({
-        videoId: vid,
-        cover: it.thumbnail || "",
-        artist: st.artist || it.uploaderName || "—",
-        title: st.artist ? st.title : it.title,
-        duration: it.duration
-      }, true);
-    };
+    div.querySelector(".s-a").textContent = it.artist || "—";
+    const badge = div.querySelector(".s-badge");
+    if (it.source === "audius") { badge.textContent = "без рекламы"; badge.classList.add("free"); }
+    else badge.textContent = fmtDur(it.duration);
+    div.onclick = () => loadTrack(Object.assign({}, it), true);
     results.appendChild(div);
   }
 
   const vol = $("vol"), volBtn = $("volBtn");
   const setVolFill = () => vol.style.setProperty("--v", (vol.value * 100) + "%");
   function applyVolume() {
-    if (!ytReady || !yt.setVolume) return;
-    yt.setVolume(Math.round(vol.value * 100));
+    const v = +vol.value;
+    if (mode() === "yt") { if (ytReady && yt.setVolume) yt.setVolume(Math.round(v * 100)); }
+    else audioEl.volume = v;
   }
-  vol.oninput = () => { volBtn.classList.remove("muted"); setVolFill(); applyVolume(); if (ytReady && mutedByUnlock) { mutedByUnlock = false; yt.unMute(); } };
+  vol.oninput = () => { volBtn.classList.remove("muted"); setVolFill(); applyVolume(); if (ytReady && mutedByUnlock && mode() === "yt") { mutedByUnlock = false; yt.unMute(); } };
   volBtn.onclick = () => {
     const muted = volBtn.classList.toggle("muted");
-    if (ytReady) { muted ? yt.mute() : yt.unMute(); }
+    if (mode() === "yt" && ytReady) { muted ? yt.mute() : yt.unMute(); }
+    else audioEl.muted = muted;
   };
   setVolFill();
+  audioEl.volume = +vol.value;
 
   const bar = $("bar"), playBtn = $("playBtn"), curEl = $("cur"), remEl = $("rem");
   const weekNum = $("weekNum"), ringArc = $("ringArc"), ringPct = $("ringPct"), stateEl = $("state");
@@ -916,17 +957,26 @@
 
   playBtn.onclick = () => {
     if (REHEARSAL) { t0 = performance.now(); setPlaying(!document.body.classList.contains("playing")); return; }
-    if (!ytReady) return;
-    if (ytState === YT_PLAYING) yt.pauseVideo(); else requestPlay();
+    if (mode() === "yt") {
+      if (!ytReady) return;
+      if (ytState === YT_PLAYING) yt.pauseVideo(); else requestPlay();
+    } else {
+      if (audioEl.paused) audioEl.play().catch(() => {}); else audioEl.pause();
+    }
   };
 
-  const seekTo = s => { if (!REHEARSAL && ytReady && total()) yt.seekTo(clamp(s, 0, total()), true); };
+  const seekTo = s => {
+    if (REHEARSAL || !total()) return;
+    const t = clamp(s, 0, total());
+    if (mode() === "yt") { if (ytReady) yt.seekTo(t, true); }
+    else audioEl.currentTime = t;
+  };
   const timeFromEvent = e => {
     const r = progress.getBoundingClientRect();
     return clamp((e.clientX - r.left) / r.width, 0, 1) * (total() || 0);
   };
   progress.addEventListener("pointerdown", e => {
-    if (REHEARSAL || !ytReady || !total()) return;
+    if (REHEARSAL || !total()) return;
     dragging = true;
     dragTime = timeFromEvent(e);
     progress.classList.add("dragging");
