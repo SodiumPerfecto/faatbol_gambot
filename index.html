@@ -587,26 +587,21 @@
     return null;
   }
 
-  /* ================= Piped-поиск (зеркала YouTube, без ключа) ================= */
-  const PIPED = [
-    "https://pipedapi.kavin.rocks",
-    "https://pipedapi.adminforge.de",
-    "https://api.piped.yt",
-    "https://pipedapi.reallyaweso.me"
-  ];
+  /* ================= (зеркала YouTube, без ключа) ================= */
+  const SEARCH_API = "https://songflow-api.vercel.app"; // ← сюда вставь СВОЙ адрес Vercel
   function withTimeout(p, ms) {
-    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   }
   async function pipedSearch(q) {
-    for (const base of PIPED) {
-      try {
-        const r = await withTimeout(fetch(base + "/search?q=" + encodeURIComponent(q) + "&filter=music_songs"), 7000);
-        if (!r.ok) continue;
-        const j = await r.json();
-        if (j && j.items && j.items.length) return j.items;
-      } catch {}
-    }
-    return null;
+    try {
+      const r = await withTimeout(fetch(SEARCH_API + "/api/search?q=" + encodeURIComponent(q)), 9000);
+      if (!r.ok) return null;
+      const j = await r.json();
+      return (j.items || []).map(x => ({
+        videoId: x.videoId, title: x.title, uploaderName: x.artist,
+        thumbnail: x.cover, duration: x.dur
+      }));
+    } catch { return null; }
   }
   const vidFrom = it => {
     const m = String(it.url || "").match(/[?&]v=([\w-]{6,})/) || String(it.url || "").match(/\/watch\/([\w-]{6,})/);
