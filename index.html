@@ -78,6 +78,22 @@
   .badge .bars3 i:nth-child(2) { animation-delay: .2s !important; } .badge .bars3 i:nth-child(3) { animation-delay: .4s !important; }
   @keyframes eq { 50% { transform: scaleY(.4); } }
 
+  .tap-hint {
+    position: absolute; inset: 0; z-index: 3; display: none;
+    align-items: center; justify-content: center; gap: 10px;
+    pointer-events: none;
+    font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  }
+  .tap-hint.show { display: flex; }
+  .th-play {
+    width: 36px; height: 36px; border-radius: 50%; flex: none;
+    background: rgba(238,32,90,.92); color: #fff;
+    display: grid; place-items: center; font-size: 14px;
+    box-shadow: 0 4px 18px rgba(238,32,90,.5);
+    animation: thpulse 1.6s ease-in-out infinite;
+  }
+  @keyframes thpulse { 50% { transform: scale(1.12); } }
+
   .player { position: relative; height: 129px; flex: none; }
   .p-title { position: absolute; left: 23px; right: 145px; top: 16px; height: 30px;
              display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -296,6 +312,7 @@
     <div class="card now">
       <div id="ytbox"></div>
       <div class="badge"><span class="bars3"><i></i><i></i><i></i></span>Сейчас играет</div>
+      <div class="tap-hint" id="tapHint"><span class="th-play">▶</span> Тапни по клипу, чтобы начать</div>
     </div>
 
     <div class="card player">
@@ -397,12 +414,12 @@
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← вставь СВОЙ домен Vercel
 
   const $ = id => document.getElementById(id);
-  const stage = $("stage"), box = $("lyrics");
+  const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint");
   let anchorTop = 190, baseH = [], lines = [];
   const L = [];
 
   let yt = null, ytReady = false, ytState = -1;
-  let unlockPending = false, mutedByUnlock = false;
+  let unlockPending = false, mutedByUnlock = false, startedOnce = false;
   const YT_PLAYING = 1, YT_PAUSED = 2, YT_BUFFERING = 3, YT_ENDED = 0, YT_CUED = 5;
 
   (function loadYTApi() {
@@ -418,7 +435,9 @@
         onStateChange: e => {
           ytState = e.data;
           if (e.data === YT_PLAYING) {
+            startedOnce = true;
             unlockPending = false;
+            tapHint.classList.remove("show");
             if (mutedByUnlock) { mutedByUnlock = false; yt.unMute(); volBtn.classList.remove("muted"); }
             setPlaying(true);
           } else if (e.data === YT_ENDED) {
@@ -448,15 +467,17 @@
 
   function requestPlay() {
     if (!ytReady) return;
+    if (!startedOnce) { mutedByUnlock = true; yt.mute(); }
     yt.playVideo();
     unlockPending = true;
     setTimeout(() => {
       if (unlockPending && ytState !== YT_PLAYING) {
-        mutedByUnlock = true;
-        yt.mute();
-        yt.playVideo();
+        mutedByUnlock = true; yt.mute(); yt.playVideo();
       }
-    }, 700);
+    }, 600);
+    setTimeout(() => {
+      if (!startedOnce && ytState !== YT_PLAYING) tapHint.classList.add("show");
+    }, 1400);
   }
 
   function measureLines() { baseH = L.map(o => o.inn.offsetHeight); }
