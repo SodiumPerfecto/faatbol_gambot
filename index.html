@@ -294,7 +294,7 @@
 
   <div class="left">
     <div class="card now">
-      <iframe id="ytbox" title="SongFlow player" allow="autoplay; encrypted-media; picture-in-picture" frameborder="0"></iframe>
+      <div id="ytbox"></div>
       <div class="badge"><span class="bars3"><i></i><i></i><i></i></span>Сейчас играет</div>
     </div>
 
@@ -404,6 +404,7 @@
   let yt = null, ytReady = false, ytState = -1;
   let unlockPending = false, mutedByUnlock = false;
   const YT_PLAYING = 1, YT_PAUSED = 2, YT_BUFFERING = 3, YT_ENDED = 0, YT_CUED = 5;
+
   (function loadYTApi() {
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
@@ -428,9 +429,14 @@
           } else {
             setPlaying(false);
           }
-        }
+        },
+        onError: () => { stateEl.textContent = "Клип недоступен"; stateEl.classList.remove("hot"); }
       }
     });
+    try {
+      const f = yt.getIframe();
+      if (f) f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+    } catch {}
   };
 
   const isPlaying = () => REHEARSAL ? document.body.classList.contains("playing") : ytState === YT_PLAYING;
@@ -746,7 +752,7 @@
     playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
     document.body.classList.toggle("playing", on);
     if (on) { stateEl.textContent = "Играет"; }
-    else if (stateEl.textContent !== "Дослушано") { stateEl.textContent = "Пауза"; }
+    else if (stateEl.textContent !== "Дослушано" && stateEl.textContent !== "Клип недоступен") { stateEl.textContent = "Пауза"; }
     stateEl.classList.remove("hot");
     if (on) { island.classList.remove("pop"); void island.offsetWidth; island.classList.add("pop"); }
   }
