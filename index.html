@@ -6,7 +6,7 @@
 <title>SongFlow</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root { --accent: #ee205a; --accent-rgb: 238,32,90; }
+  :root { --accent: #7b8496; --accent-rgb: 123,132,150; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: #0b070b; }
   html, body { height: 100%; }
@@ -186,7 +186,7 @@
 
   .controls { position: absolute; left: 0; right: 0; top: 96px; height: 26px; }
   .c-vol { position: absolute; left: 26px; top: 0; height: 26px; display: flex; align-items: center; gap: 6px; }
-  .c-mid { position: absolute; left: 220px; top: 0; height: 26px; transform: translateX(-50%);
+  .c-mid { position: absolute; left: 50%; top: 0; height: 26px; transform: translateX(-50%);
            display: flex; align-items: center; gap: 24px; }
   .ctl {
     width: 27px; height: 26px; padding: 0; border: none; background: none; color: #fff; cursor: pointer;
@@ -352,8 +352,9 @@
   }
   .stage.portrait #vol::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; }
   .stage.portrait #screenLib.on, .stage.portrait #screenProf.on { padding: 58px 16px 92px; }
-  .stage.portrait .tabbar { left: 12px; right: 12px; transform: none; justify-content: space-between; }
-  .stage.portrait .tab { flex: 1; justify-content: center; }
+  .stage.portrait .tabbar { left: 12px; right: 12px; transform: none; justify-content: space-between; padding: 6px; gap: 6px; bottom: 12px; }
+  .stage.portrait .tab { flex: 1; justify-content: center; font-size: 15px; padding: 12px 10px; gap: 8px; }
+  .stage.portrait .tab svg { width: 19px; height: 19px; }
   .stage.portrait .overlay { padding: 54px 16px 16px; }
 </style>
 </head>
@@ -536,7 +537,7 @@
   }
 
   /* ---------- динамический акцент из цвета клипа ---------- */
-  let ACCENT = { r: 238, g: 32, b: 90 };
+  let ACCENT = { r: 123, g: 132, b: 150 };
   let ACCENT_HSL = null;
   function rgbToHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
@@ -729,7 +730,9 @@
       st.x -= st.s * dt / innerWidth; st.y += st.s * dt * .4 / innerHeight;
       if (st.x < 0) st.x += 1; if (st.y > 1) st.y -= 1;
       cx.globalAlpha = .18 + .5 * Math.abs(Math.sin(st.p + ts / 1700));
-      cx.fillStyle = st.pink ? "#ff9db8" : "#fff";
+      cx.fillStyle = st.pink
+        ? `rgb(${Math.round(ACCENT.r + (255 - ACCENT.r) * .45)},${Math.round(ACCENT.g + (255 - ACCENT.g) * .45)},${Math.round(ACCENT.b + (255 - ACCENT.b) * .45)})`
+        : "#fff";
       cx.beginPath(); cx.arc(st.x * innerWidth, st.y * innerHeight, st.r, 0, 6.283); cx.fill();
     }
     cx.globalAlpha = 1;
