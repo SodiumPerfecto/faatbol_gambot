@@ -60,13 +60,13 @@
   }
 
   .now { position: relative; height: 202px; flex: none; overflow: hidden; background: #000; }
-  .now img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .now #ytbox, .now iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .now::after {
-    content: ""; position: absolute; inset: 0;
+    content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 28%, transparent 55%, rgba(0,0,0,.72) 100%);
   }
   .badge {
-    position: absolute; left: 17px; top: 15px; z-index: 2; height: 18px;
+    position: absolute; left: 17px; top: 15px; z-index: 2; height: 18px; pointer-events: none;
     display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;
   }
   .badge .bars3 { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
@@ -75,7 +75,7 @@
   .badge .bars3 i:nth-child(2) { animation-delay: .2s !important; } .badge .bars3 i:nth-child(3) { animation-delay: .4s !important; }
   @keyframes eq { 50% { transform: scaleY(.4); } }
   .now-bottom {
-    position: absolute; left: 17px; right: 16px; bottom: 11px; z-index: 2;
+    position: absolute; left: 17px; right: 16px; bottom: 11px; z-index: 2; pointer-events: none;
     display: flex; justify-content: space-between; align-items: center;
     font-size: 12px; font-weight: 700; letter-spacing: .2px; text-transform: uppercase;
     font-variant-numeric: tabular-nums;
@@ -83,11 +83,11 @@
 
   .player { position: relative; height: 129px; flex: none; }
   .p-title { position: absolute; left: 23px; right: 145px; top: 16px; height: 30px;
-           display: flex; align-items: center; gap: 9px; min-width: 0; }
-  #title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-  #title { font-size: 26px; font-weight: 800; letter-spacing: -.3px; line-height: 30px; }
+             display: flex; align-items: center; gap: 9px; min-width: 0; }
+  #title { font-size: 26px; font-weight: 800; letter-spacing: -.3px; line-height: 30px;
+           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .ebadge { width: 16px; height: 16px; border-radius: 4px; margin-top: 3px; background: rgba(255,255,255,.27);
-            color: rgba(24,16,22,.9); font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+            color: rgba(24,16,22,.9); font-size: 10px; font-weight: 800; display: grid; place-items: center; flex: none; }
   #artist { position: absolute; left: 23px; top: 47px; font-size: 17px; line-height: 20px; font-weight: 500;
             color: rgba(255,255,255,.5); }
   .p-btns { position: absolute; right: 21px; top: 16px; display: flex; gap: 7px; }
@@ -206,7 +206,6 @@
   .word { white-space: nowrap; }
   .ch { color: rgba(255,255,255,.46); }
 
-  /* ---------- поиск ---------- */
   .overlay {
     position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column;
     padding: 60px 40px 24px;
@@ -241,7 +240,7 @@
   .s-a { font-size: 12px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .s-badge {
     font-size: 10px; color: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.2);
-    border-radius: 6px; padding: 2px 6px; flex: none;
+    border-radius: 6px; padding: 2px 6px; flex: none; font-variant-numeric: tabular-nums;
   }
   .s-note { color: rgba(255,255,255,.5); font-size: 14px; padding: 12px; }
 
@@ -259,6 +258,7 @@
   .stage.portrait .ring { top: 46px; }
   .stage.portrait .pill { top: 142px; }
   .stage.portrait .player { height: 176px; }
+  .stage.portrait .p-title { right: 172px; }
   .stage.portrait .p-row { top: 82px; }
   .stage.portrait .progress { height: 6px; }
   .stage.portrait .progress::before { inset: -14px 0; }
@@ -279,7 +279,6 @@
   }
   .stage.portrait #vol::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; }
   .stage.portrait .overlay { padding: 54px 16px 16px; }
-  .stage.portrait .p-title { right: 172px; }
 </style>
 </head>
 <body>
@@ -295,7 +294,7 @@
 
   <div class="left">
     <div class="card now">
-      <img id="cover" alt="">
+      <div id="ytbox"></div>
       <div class="badge"><span class="bars3"><i></i><i></i><i></i></span>Сейчас играет</div>
       <div class="now-bottom"><span id="nowTitle">—</span><span id="nowTime">00:00:00</span></div>
     </div>
@@ -394,48 +393,47 @@
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   try { tg?.setHeaderColor?.("#0b070b"); tg?.setBackgroundColor?.("#0b070b"); } catch {}
 
-  const TRACK = {
-    title:  "I Wait For You",
-    artist: "Alex G",
-    audio:  "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/06/f6/04/06f604bc-a394-cd11-e69f-31cccd1e15bd/mzaf_12069669819409011663.plus.aac.p.m4a",
-    cover:  "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/bb/ba/47bbba40-2941-a262-020d-d49b91d9e7f1/artwork.jpg/600x600bb.jpg",
-    lrc: `[00:07.40] I have a *friend* who sits at the corner lot
-[00:11.52] Selling *pills* to the girls when they cross the block
-[00:15.32] I told him he should quit that *sketchy* scene
-[00:19.25] He said, "Nothing compares to the *fever* *dream*"
-[00:23.12] It's what I *do*
-[00:26.96] I wait for *you*
-[00:30.90] I know a *girl* who stays still on Sunday night
-[00:34.79] Because the boy hits hard in the *morning* light
-[00:38.75] He told her, "Everything *ends* when you reach that *thrill*"
-[00:42.78] He told her, "Nothing exists past the window *sill*"
-[00:46.49] It's nothing *new*
-[00:50.25] I wait for *you*
-[00:54.24] I wait for *you*
-[01:30.94] I wanna tell my *baby* to pretend
-[01:34.94] That every word I say is what I really *meant*
-[01:38.74] And when I get my head back on all *right*
-[01:42.78] Then we can be together for another *night*
-[01:46.54] And we can have those *dreams* like no one else
-[01:50.31] It's just one more reason to control *myself*
-[01:54.27] It's just one more reason to control *yourself*
-[01:58.32] It's just one more reason to control *myself*
-[02:02.12] It's what I *do*
-[02:06.14] I wait for *you*
-[02:10.06] I wait for *you*
-[02:13.97] I wait for *you*
-[02:17.99] I wait for *you*
-[02:21.69] I wait for *you*`
-  };
+  const DEFAULT_QUERY = "Alex G I Wait For You";
   const REHEARSAL = false;
 
-  const stage = document.getElementById("stage");
-  const box = document.getElementById("lyrics");
-  let anchorTop = 190;
-  let baseH = [];
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), box = $("lyrics");
+  let anchorTop = 190, baseH = [], lines = [];
   const L = [];
-  let lines = [];
 
+  /* ================= YouTube IFrame Player ================= */
+  let yt = null, ytReady = false, ytState = -1;
+  const YT_PLAYING = 1, YT_PAUSED = 2, YT_BUFFERING = 3, YT_ENDED = 0, YT_CUED = 5;
+  (function loadYTApi() {
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  })();
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player("ytbox", {
+      playerVars: { controls: 0, playsinline: 1, rel: 0, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1 },
+      events: {
+        onReady: () => { ytReady = true; applyVolume(); bootDefault(); },
+        onStateChange: e => {
+          ytState = e.data;
+          if (e.data === YT_ENDED) {
+            setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot");
+            saveStats(); renderStats();
+          } else if (e.data === YT_BUFFERING) {
+            stateEl.textContent = "Гружу…"; stateEl.classList.remove("hot");
+          } else {
+            setPlaying(e.data === YT_PLAYING);
+          }
+        }
+      }
+    });
+  };
+
+  const isPlaying = () => REHEARSAL ? document.body.classList.contains("playing") : ytState === YT_PLAYING;
+  const now   = () => REHEARSAL ? (performance.now() - t0) / 1000 : (ytReady && yt.getCurrentTime ? (yt.getCurrentTime() || 0) : 0);
+  const total = () => REHEARSAL ? (lines[lines.length - 1]?.time || 0) : (ytReady && yt.getDuration ? (yt.getDuration() || 0) : 0);
+
+  /* ================= сцена / макет ================= */
   function measureLines() { baseH = L.map(o => o.inn.offsetHeight); }
   function layoutLyrics() {
     const portrait = stage.classList.contains("portrait");
@@ -461,13 +459,14 @@
   }
   addEventListener("resize", fit);
 
-  const cv = document.getElementById("stars"), cx = cv.getContext("2d");
+  /* ================= звёзды ================= */
+  const cv = $("stars"), cx = cv.getContext("2d");
   let stars = [];
   function resize() {
     cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio;
     cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    stars = Array.from({ length: Math.min(120, Math.round(innerWidth / 11)) }, () => ({
-      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+    if (!stars.length) stars = Array.from({ length: 120 }, () => ({
+      x: Math.random(), y: Math.random(),
       r: Math.random() * 1.1 + .45, s: Math.random() * 5 + 2, p: Math.random() * 6.28,
       pink: Math.random() < .25
     }));
@@ -478,18 +477,18 @@
     const dt = Math.min(.05, (ts - starLast) / 1000); starLast = ts;
     cx.clearRect(0, 0, innerWidth, innerHeight);
     for (const st of stars) {
-      st.x -= st.s * dt; st.y += st.s * dt * .4;
-      if (st.x < -2) st.x = innerWidth + 2;
-      if (st.y > innerHeight + 2) st.y = -2;
+      st.x -= st.s * dt / innerWidth; st.y += st.s * dt * .4 / innerHeight;
+      if (st.x < 0) st.x += 1; if (st.y > 1) st.y -= 1;
       cx.globalAlpha = .18 + .5 * Math.abs(Math.sin(st.p + ts / 1700));
       cx.fillStyle = st.pink ? "#ff9db8" : "#fff";
-      cx.beginPath(); cx.arc(st.x, st.y, st.r, 0, 6.283); cx.fill();
+      cx.beginPath(); cx.arc(st.x * innerWidth, st.y * innerHeight, st.r, 0, 6.283); cx.fill();
     }
     cx.globalAlpha = 1;
     requestAnimationFrame(drawStars);
   }
   requestAnimationFrame(drawStars);
 
+  /* ================= LRC ================= */
   function parseLRC(text) {
     const out = [];
     for (const raw of String(text || "").split("\n")) {
@@ -501,7 +500,6 @@
     }
     return out.sort((a, b) => a.time - b.time);
   }
-
   function buildLines(lrcText) {
     box.innerHTML = "";
     L.length = 0;
@@ -542,22 +540,19 @@
     box.scrollTop = 0;
   }
 
-  const $ = id => document.getElementById(id);
-  const audio = new Audio(TRACK.audio);
-  audio.volume = .6;
-
+  /* ================= метаданные трека ================= */
+  const TRACK = { title: "—", artist: "—", videoId: "", cover: "" };
   function setTrackMeta(m) {
-    TRACK.title = m.title; TRACK.artist = m.artist; TRACK.audio = m.audio; TRACK.cover = m.cover;
+    TRACK.title = m.title; TRACK.artist = m.artist; TRACK.videoId = m.videoId; TRACK.cover = m.cover;
     $("title").textContent = m.title;
     $("artist").textContent = m.artist;
     $("nowTitle").textContent = m.artist + " · " + m.title;
-    $("cover").src = m.cover;
     $("islCover").src = m.cover;
     $("islTitle").textContent = m.title;
     $("islArtist").textContent = m.artist;
   }
 
-  /* ---------- избранное per-track ---------- */
+  /* ================= избранное per-track ================= */
   let favs = []; try { favs = JSON.parse(localStorage.getItem("songflow_favs")) || []; } catch {}
   const favKey = () => TRACK.artist + "|" + TRACK.title;
   const fav = $("fav");
@@ -570,7 +565,7 @@
     favSync();
   };
 
-  /* ---------- кэш треков и текстов ---------- */
+  /* ================= кэш ================= */
   const CKEY = "songflow_cache";
   let cache = {}; try { cache = JSON.parse(localStorage.getItem(CKEY)) || {}; } catch {}
   const cacheGet = k => cache[k] || null;
@@ -581,7 +576,7 @@
     try { localStorage.setItem(CKEY, JSON.stringify(cache)); } catch {}
   }
 
-  /* ---------- LRCLIB ---------- */
+  /* ================= LRCLIB ================= */
   async function fetchLRC(artist, title) {
     try {
       let r = await fetch("https://lrclib.net/api/get?artist_name=" + encodeURIComponent(artist) + "&track_name=" + encodeURIComponent(title));
@@ -592,7 +587,70 @@
     return null;
   }
 
-  /* ---------- поиск iTunes ---------- */
+  /* ================= Piped-поиск (зеркала YouTube, без ключа) ================= */
+  const PIPED = [
+    "https://pipedapi.kavin.rocks",
+    "https://pipedapi.adminforge.de",
+    "https://api.piped.yt",
+    "https://pipedapi.reallyaweso.me"
+  ];
+  function withTimeout(p, ms) {
+    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+  }
+  async function pipedSearch(q) {
+    for (const base of PIPED) {
+      try {
+        const r = await withTimeout(fetch(base + "/search?q=" + encodeURIComponent(q) + "&filter=music_songs"), 7000);
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j && j.items && j.items.length) return j.items;
+      } catch {}
+    }
+    return null;
+  }
+  const vidFrom = it => {
+    const m = String(it.url || "").match(/[?&]v=([\w-]{6,})/) || String(it.url || "").match(/\/watch\/([\w-]{6,})/);
+    return m ? m[1] : (it.videoId || null);
+  };
+  function splitTitle(t) {
+    const parts = String(t).split(" - ");
+    if (parts.length >= 2) return { artist: parts[0].trim(), title: parts.slice(1).join(" - ").trim() };
+    return { artist: "", title: String(t).trim() };
+  }
+  const fmtDur = s => (s == null || s < 0) ? "live" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+
+  /* ================= загрузка трека ================= */
+  async function loadTrack(m, autoplay) {
+    const key = m.artist + "|" + m.title;
+    let lrc = null;
+    const c = cacheGet(key);
+    if (c && c.lrc != null) lrc = c.lrc;
+    else { lrc = await fetchLRC(m.artist, m.title); cacheSet(key, { lrc }); }
+    setTrackMeta(m);
+    buildLines(lrc);
+    favSync();
+    layoutLyrics();
+    overlay.classList.remove("open");
+    if (ytReady && m.videoId) {
+      if (autoplay) yt.loadVideoById({ videoId: m.videoId, startSeconds: 0 });
+      else yt.cueVideoById({ videoId: m.videoId, startSeconds: 0 });
+    }
+  }
+  async function bootDefault() {
+    const items = await pipedSearch(DEFAULT_QUERY);
+    if (!items || !items.length) return;
+    const it = items[0];
+    const vid = vidFrom(it); if (!vid) return;
+    const st = splitTitle(it.title);
+    loadTrack({
+      videoId: vid,
+      cover: it.thumbnail || "",
+      artist: st.artist || it.uploaderName || "—",
+      title: st.artist ? st.title : it.title
+    }, false);
+  }
+
+  /* ================= поиск UI ================= */
   const overlay = $("searchOverlay"), searchInput = $("searchInput"), results = $("searchResults");
   let searchTimer = 0;
   $("searchBtn").onclick = () => { overlay.classList.add("open"); setTimeout(() => searchInput.focus(), 60); };
@@ -605,53 +663,47 @@
     const q = searchInput.value.trim();
     if (q.length < 2) { results.innerHTML = ""; return; }
     results.innerHTML = '<div class="s-note">Ищем…</div>';
-    try {
-      const r = await fetch("https://itunes.apple.com/search?media=music&entity=song&limit=12&term=" + encodeURIComponent(q));
-      const j = await r.json();
-      results.innerHTML = "";
-      const list = j.results || [];
-      if (!list.length) { results.innerHTML = '<div class="s-note">Ничего не нашли</div>'; return; }
-      list.forEach(addResult);
-    } catch {
-      results.innerHTML = '<div class="s-note">API не ответил, попробуй ещё раз</div>';
-    }
+    const items = await pipedSearch(q);
+    results.innerHTML = "";
+    if (!items) { results.innerHTML = '<div class="s-note">Поиск недоступен, попробуй ещё раз</div>'; return; }
+    items.forEach(addResult);
+    if (!results.children.length) results.innerHTML = '<div class="s-note">Ничего не нашли</div>';
   }
   function addResult(it) {
-    if (!it.previewUrl) return;
+    const vid = vidFrom(it); if (!vid) return;
     const div = document.createElement("div"); div.className = "s-item";
-    div.innerHTML = '<img alt=""><div class="s-txt"><div class="s-t"></div><div class="s-a"></div></div><span class="s-badge">30s</span>';
-    div.querySelector("img").src = it.artworkUrl100 || "";
-    div.querySelector(".s-t").textContent = it.trackName || "—";
-    div.querySelector(".s-a").textContent = it.artistName || "—";
-    div.onclick = () => loadTrack({
-      title: it.trackName || "—",
-      artist: it.artistName || "—",
-      audio: it.previewUrl,
-      cover: (it.artworkUrl100 || "").replace("100x100bb", "600x600bb")
-    });
+    div.innerHTML = '<img alt=""><div class="s-txt"><div class="s-t"></div><div class="s-a"></div></div><span class="s-badge"></span>';
+    div.querySelector("img").src = it.thumbnail || "";
+    div.querySelector(".s-t").textContent = it.title || "—";
+    div.querySelector(".s-a").textContent = it.uploaderName || "—";
+    div.querySelector(".s-badge").textContent = fmtDur(it.duration);
+    div.onclick = () => {
+      const st = splitTitle(it.title);
+      loadTrack({
+        videoId: vid,
+        cover: it.thumbnail || "",
+        artist: st.artist || it.uploaderName || "—",
+        title: st.artist ? st.title : it.title
+      }, true);
+    };
     results.appendChild(div);
   }
-  async function loadTrack(m) {
-    const key = m.artist + "|" + m.title;
-    let lrc = null;
-    const c = cacheGet(key);
-    if (c && c.lrc != null) lrc = c.lrc;
-    else { lrc = await fetchLRC(m.artist, m.title); cacheSet(key, { lrc }); }
-    setTrackMeta(m);
-    buildLines(lrc);
-    favSync();
-    layoutLyrics();
-    overlay.classList.remove("open");
-    audio.src = m.audio;
-    audio.play().catch(() => {});
-  }
 
+  /* ================= громкость (работает на десктопе, на телефоне — память) ================= */
   const vol = $("vol"), volBtn = $("volBtn");
   const setVolFill = () => vol.style.setProperty("--v", (vol.value * 100) + "%");
-  vol.oninput = () => { audio.volume = +vol.value; audio.muted = false; volBtn.classList.remove("muted"); setVolFill(); };
-  volBtn.onclick = () => { audio.muted = !audio.muted; volBtn.classList.toggle("muted", audio.muted); };
+  function applyVolume() {
+    if (!ytReady || !yt.setVolume) return;
+    yt.setVolume(Math.round(vol.value * 100));
+  }
+  vol.oninput = () => { volBtn.classList.remove("muted"); setVolFill(); applyVolume(); };
+  volBtn.onclick = () => {
+    const muted = volBtn.classList.toggle("muted");
+    if (ytReady) { muted ? yt.mute() : yt.unMute(); }
+  };
   setVolFill();
 
+  /* ================= движок ================= */
   const bar = $("bar"), playBtn = $("playBtn"), curEl = $("cur"), remEl = $("rem"), nowTime = $("nowTime");
   const weekNum = $("weekNum"), ringArc = $("ringArc"), ringPct = $("ringPct"), stateEl = $("state");
   const progress = $("progress"), island = $("island"), eqBars = [...document.querySelectorAll("#islEq i")];
@@ -684,14 +736,13 @@
 
   const fmt  = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
   const fmtL = s => [s / 3600, (s % 3600) / 60, s % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":");
-  const total = () => REHEARSAL ? lines[lines.length - 1].time : audio.duration;
-  const now = () => REHEARSAL ? (performance.now() - t0) / 1000 : audio.currentTime;
-  const isPlaying = () => REHEARSAL ? document.body.classList.contains("playing") : !audio.paused;
 
   function setPlaying(on) {
     playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
     document.body.classList.toggle("playing", on);
-    stateEl.textContent = on ? "Играет" : "Пауза"; stateEl.classList.remove("hot");
+    if (on) { stateEl.textContent = "Играет"; }
+    else if (stateEl.textContent !== "Дослушано") { stateEl.textContent = "Пауза"; }
+    stateEl.classList.remove("hot");
     if (on) { island.classList.remove("pop"); void island.offsetWidth; island.classList.add("pop"); }
   }
   setPlaying(false); stateEl.textContent = "Готов";
@@ -720,7 +771,7 @@
   const lineEnd = i => {
     const start = lines[i].time;
     const nxt = i + 1 < lines.length ? lines[i + 1].time
-              : (REHEARSAL ? start + 4 : (audio.duration || start + 4));
+              : (REHEARSAL ? start + 4 : (total() || start + 4));
     return Math.min(nxt - .08, start + Math.max(1.4, L[i].total * .2));
   };
   function updateActive(t) {
@@ -800,19 +851,17 @@
 
   playBtn.onclick = () => {
     if (REHEARSAL) { t0 = performance.now(); setPlaying(!document.body.classList.contains("playing")); return; }
-    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+    if (!ytReady) return;
+    if (ytState === YT_PLAYING) yt.pauseVideo(); else yt.playVideo();
   };
-  audio.addEventListener("play",  () => setPlaying(true));
-  audio.addEventListener("pause", () => { setPlaying(false); saveStats(); renderStats(); });
-  audio.addEventListener("ended", () => { setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); saveStats(); renderStats(); });
 
+  const seekTo = s => { if (!REHEARSAL && ytReady && total()) yt.seekTo(clamp(s, 0, total()), true); };
   const seekFromEvent = e => {
-    if (REHEARSAL || !audio.duration) return;
+    if (REHEARSAL || !ytReady || !total()) return;
     const r = progress.getBoundingClientRect();
-    audio.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * audio.duration;
+    seekTo(clamp((e.clientX - r.left) / r.width, 0, 1) * total());
   };
   progress.addEventListener("pointerdown", e => {
-    if (REHEARSAL || !audio.duration) return;
     dragging = true;
     try { progress.setPointerCapture(e.pointerId); } catch {}
     seekFromEvent(e);
@@ -821,11 +870,10 @@
   progress.addEventListener("pointermove", e => { if (dragging) seekFromEvent(e); });
   progress.addEventListener("pointerup", () => { dragging = false; });
   progress.addEventListener("pointercancel", () => { dragging = false; });
-  $("prevBtn").onclick = () => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(audio.currentTime - 10, 0, audio.duration); };
-  $("nextBtn").onclick = () => { if (!REHEARSAL && audio.duration) audio.currentTime = clamp(audio.currentTime + 10, 0, audio.duration); };
+  $("prevBtn").onclick = () => seekTo(now() - 10);
+  $("nextBtn").onclick = () => seekTo(now() + 10);
 
-  setTrackMeta(TRACK);
-  buildLines(TRACK.lrc);
+  buildLines("");
   favSync();
   fit();
   if (document.fonts?.ready) document.fonts.ready.then(layoutLyrics);
