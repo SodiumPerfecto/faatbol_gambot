@@ -54,7 +54,6 @@
   .isl-eq i { width: 4.5px; height: 8px; border-radius: 3px; background: #fff; }
   .isl-eq i:nth-child(-n+2) { background: var(--pink); }
 
-  /* ---------- экраны (вкладки) ---------- */
   .screen { position: absolute; inset: 0; display: none; }
   .screen.on { display: block; }
   #screenHome { position: absolute; inset: 0; }
@@ -84,7 +83,6 @@
   .prof-bars i { flex: 1; background: rgba(255,255,255,.3); border-radius: 3px; min-height: 4px; }
   .prof-bars i.hot { background: var(--pink); }
 
-  /* ---------- нижняя панель вкладок ---------- */
   .tabbar {
     position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40;
     display: flex; gap: 6px; padding: 6px; border-radius: 999px;
@@ -310,7 +308,6 @@
            text-transform: uppercase; color: rgba(238,32,90,.75); flex: none; }
   .s-note { color: rgba(255,255,255,.5); font-size: 14px; padding: 12px; }
 
-  /* ---------- телефон ---------- */
   .stage.portrait #screenHome.on {
     display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 58px 0 84px;
   }
@@ -583,7 +580,6 @@
     setTimeout(() => { if (!startedOnce && ytState !== YT_PLAYING) tapHint.classList.add("show"); }, 1400);
   }
 
-  /* ---------- вкладки ---------- */
   function setTab(name) {
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
     $("screenHome").classList.toggle("on", name === "home");
@@ -600,8 +596,8 @@
     const H = box.clientHeight, sh = parseFloat(stage.style.height);
     anchorTop = portrait ? 60 : Math.round(sh / 2 - 153);
     box.style.setProperty("--lw", Math.min(550, box.clientWidth - 8) + "px");
-    box.style.paddingTop = (portrait ? 12 : anchorTop - 16) + "px");
-    box.style.paddingBottom = Math.max(0, H - anchorTop - 60) + "px");
+    box.style.paddingTop = (portrait ? 12 : anchorTop - 16) + "px";
+    box.style.paddingBottom = Math.max(0, H - anchorTop - 60) + "px";
     box.style.setProperty("--m0", (portrait ? 0 : Math.max(0, anchorTop - 94)) + "px");
     box.style.setProperty("--m1", (portrait ? 10 : anchorTop - 28) + "px");
     measureLines(); refreshFocus(active);
@@ -646,6 +642,28 @@
     requestAnimationFrame(drawStars);
   }
   requestAnimationFrame(drawStars);
+
+  /* ---------- нормализация названий для поиска текста ---------- */
+  const TAG_RE = /official|video|audio|clip|lyric|visual|prod|премьера|клип|live|concert|remaster|remix|edit|version|radio|extended|mono|stereo|hq|hd|4k|8d|slowed|reverb|sped|speed|mv|мв|лизинг|official\s*music/i;
+  function cleanTitle(t) {
+    let s = String(t);
+    s = s.replace(/\(([^)]*)\)/g, (m, inner) => TAG_RE.test(inner) || /feat|ft\b/i.test(inner) ? " " : m);
+    s = s.replace(/\[([^\]]*)\]/g, (m, inner) => TAG_RE.test(inner) ? " " : m);
+    s = s.replace(/\b(feat|ft)\.?\s+[^,(]*/gi, " ");
+    s = s.replace(/\|\s*official.*$/i, " ");
+    s = s.replace(/\b(official\s*(music\s*)?(video|audio)|music\s*video|lyric\s*video|visualizer|премьера\s*клипа)\b/gi, " ");
+    s = s.replace(/\(\s*\)/g, " ");
+    s = s.replace(/\s{2,}/g, " ").trim();
+    s = s.replace(/[\s\-–—:,;]+$/, "").trim();
+    return s;
+  }
+  function cleanArtist(a) {
+    let s = String(a);
+    s = s.replace(/\s*[-–—|]?\s*topic\s*$/i, "");
+    s = s.replace(/\bvevo\b/gi, "");
+    s = s.replace(/\s{2,}/g, " ").trim();
+    return s;
+  }
 
   function parseLRC(text) {
     const out = [];
@@ -735,7 +753,6 @@
     if (TRACK.source === "audius") nowCover.src = m.cover;
   }
 
-  /* ---------- избранное: теперь храним полные метаданные ---------- */
   let favs = [];
   try { favs = (JSON.parse(localStorage.getItem("songflow_favs")) || []).filter(o => o && typeof o === "object" && o.title); } catch {}
   const favKey = () => TRACK.artist + "|" + TRACK.title;
@@ -777,7 +794,6 @@
     });
   }
 
-  /* ---------- профиль ---------- */
   const weekDays = () => [...Array(7)].map((_, i) => stats[new Date(Date.now() - (6 - i) * 864e5).toISOString().slice(0, 10)] || 0);
   function renderProfile() {
     const days = weekDays();
@@ -802,11 +818,21 @@
   }
 
   async function fetchLRC(artist, title) {
+    const ca = cleanArtist(artist), ct = cleanTitle(title);
     try {
-      let r = await fetch("https://lrclib.net/api/get?artist_name=" + encodeURIComponent(artist) + "&track_name=" + encodeURIComponent(title));
+      let r = await fetch("https://lrclib.net/api/get?artist_name=" + encodeURIComponent(ca) + "&track_name=" + encodeURIComponent(ct));
       if (r.ok) { const j = await r.json(); if (j && j.syncedLyrics) return j.syncedLyrics; }
-      r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(artist + " " + title));
-      if (r.ok) { const j = await r.json(); const hit = (j || [])[0]; if (hit && hit.syncedLyrics) return hit.syncedLyrics; }
+      r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(ca + " " + ct));
+      if (r.ok) {
+        const j = (await r.json()) || [];
+        const low = ct.toLowerCase();
+        const lead = ca.split("&")[0].trim().toLowerCase();
+        const hit =
+          j.find(x => x.syncedLyrics && cleanTitle(x.trackName || "").toLowerCase() === low && cleanArtist(x.artistName || "").toLowerCase().includes(lead)) ||
+          j.find(x => x.syncedLyrics && cleanTitle(x.trackName || "").toLowerCase() === low) ||
+          j.find(x => x.syncedLyrics);
+        if (hit && hit.syncedLyrics) return hit.syncedLyrics;
+      }
     } catch {}
     return null;
   }
@@ -866,17 +892,17 @@
   const fmtDur = s => (s == null || s < 0) ? "live" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
   async function loadTrack(m, autoplay) {
-    const key = m.artist + "|" + m.title;
+    const lkey = cleanArtist(m.artist) + "|" + cleanTitle(m.title);
     let lrc = null, pseudo = false;
-    const c = cacheGet(key);
+    const c = cacheGet(lkey);
     if (c && c.lrc != null) { lrc = c.lrc; pseudo = !!c.pseudo; }
     else {
       lrc = await fetchLRC(m.artist, m.title);
       if (!lrc && m.duration) {
-        const plain = await fetchPlain(m.artist, m.title);
+        const plain = await fetchPlain(cleanArtist(m.artist), cleanTitle(m.title));
         if (plain) { lrc = pseudoLRC(plain, m.duration); pseudo = !!lrc; }
       }
-      cacheSet(key, { lrc, pseudo });
+      cacheSet(lkey, { lrc, pseudo });
     }
     if (m.source === "audius") { if (ytReady) yt.pauseVideo(); }
     else { audioEl.pause(); }
