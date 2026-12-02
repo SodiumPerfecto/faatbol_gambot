@@ -17,13 +17,18 @@
   }
   button { font-family: inherit; }
 
-  .sky {
-    position: fixed; inset: 0; z-index: -2; background:
-      radial-gradient(ellipse 85% 95% at 93% 108%, rgba(104,3,32,.95) 0%, rgba(104,3,32,0) 72%),
-      radial-gradient(ellipse 42% 75% at 101% 48%, rgba(60,4,20,.85) 0%, rgba(60,4,20,0) 78%),
-      radial-gradient(ellipse 55% 42% at 52% 112%, rgba(64,8,30,.75) 0%, rgba(64,8,30,0) 75%),
-      radial-gradient(ellipse 35% 40% at 0% 105%, rgba(34,4,16,.7) 0%, rgba(34,4,16,0) 75%),
-      #0b070b;
+  .sky { position: fixed; inset: 0; z-index: -3; background: #0b070b; }
+  .amb {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 85% 95% at 93% 108%, var(--glow, rgba(104,3,32,.95)) 0%, transparent 70%),
+      radial-gradient(ellipse 42% 75% at 101% 48%, var(--glow2, rgba(60,4,20,.85)) 0%, transparent 78%),
+      radial-gradient(ellipse 55% 42% at 52% 112%, var(--glow2, rgba(64,8,30,.75)) 0%, transparent 75%);
+    animation: ambpulse 9s ease-in-out infinite;
+  }
+  @keyframes ambpulse {
+    0%, 100% { opacity: .8;  filter: hue-rotate(0deg)  saturate(1); }
+    50%      { opacity: 1;   filter: hue-rotate(16deg) saturate(1.3); }
   }
   #stars { position: fixed; inset: 0; z-index: -1; }
 
@@ -84,8 +89,8 @@
   .prof-bars i.hot { background: var(--pink); }
 
   .tabbar {
-    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40;
-    display: flex; gap: 6px; padding: 6px; border-radius: 999px;
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 40;
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
     background: rgba(20,14,20,.74);
     backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
     border: 1px solid rgba(255,255,255,.08);
@@ -93,12 +98,12 @@
   }
   .tab {
     display: flex; align-items: center; gap: 7px; border: none; background: none;
-    color: rgba(255,255,255,.55); font-size: 12px; font-weight: 700;
-    padding: 9px 18px; border-radius: 999px; cursor: pointer;
+    color: rgba(255,255,255,.55); font-size: 11px; font-weight: 700;
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
     transition: background .25s ease, color .25s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
   }
   .tab:active { transform: scale(.9); }
-  .tab svg { width: 16px; height: 16px; fill: currentColor; }
+  .tab svg { width: 14px; height: 14px; fill: currentColor; }
   .tab.on { background: var(--pink); color: #fff; box-shadow: 0 4px 16px rgba(238,32,90,.45); }
 
   .left {
@@ -352,6 +357,7 @@
 </head>
 <body>
 <div class="sky"></div>
+<div class="amb"></div>
 <canvas id="stars"></canvas>
 
 <div class="stage" id="stage">
@@ -923,24 +929,23 @@
 
   async function loadTrack(m, autoplay) {
     const lkey = cleanArtist(m.artist) + "|" + extractKeywords(m.title).join(" ");
-    let lrc = null, pseudo = false;
-    const c = cacheGet(lkey);
-    if (c && c.lrc != null) { lrc = c.lrc; pseudo = !!c.pseudo; }
-    else {
-      lrc = await fetchLRC(m.artist, m.title);
-      if (!lrc && m.duration) {
-        const plain = await fetchPlain(cleanArtist(m.artist), cleanTitle(m.title));
-        if (plain) { lrc = pseudoLRC(plain, m.duration); pseudo = !!lrc; }
-      }
-      cacheSet(lkey, { lrc, pseudo });
-    }
     if (m.source === "audius") { if (ytReady) yt.pauseVideo(); }
     else { audioEl.pause(); }
     setTrackMeta(m);
-    buildLines(lrc, pseudo);
     favSync();
-    layoutLyrics();
     overlay.classList.remove("open");
+    updateGlow(m.cover);
+    const c = cacheGet(lkey);
+    if (c && c.lrc != null) {
+      buildLines(c.lrc, !!c.pseudo);
+    } else {
+      buildLines("", false);
+      const n = box.querySelector(".s-note");
+      if (n) n.textContent = "Ищу текст…";
+      liveBadge.textContent = "…";
+      fetchLyricsAsync(lkey, m);
+    }
+    layoutLyrics();
     if (m.source === "audius") {
       audioEl.src = m.stream;
       audioEl.load();
@@ -949,6 +954,43 @@
       if (autoplay) { yt.loadVideoById({ videoId: m.videoId, startSeconds: 0 }); requestPlay(); }
       else yt.cueVideoById({ videoId: m.videoId, startSeconds: 0 });
     }
+  }
+
+  async function fetchLyricsAsync(lkey, m) {
+    let lrc = null, pseudo = false;
+    try { lrc = await withTimeout(fetchLRC(m.artist, m.title), 9000); } catch {}
+    if (!lrc && m.duration) {
+      try {
+        const plain = await withTimeout(fetchPlain(cleanArtist(m.artist), extractKeywords(m.title).join(" ")), 7000);
+        if (plain) { lrc = pseudoLRC(plain, m.duration); pseudo = !!lrc; }
+      } catch {}
+    }
+    cacheSet(lkey, { lrc, pseudo });
+    const cur = cleanArtist(TRACK.artist) + "|" + extractKeywords(TRACK.title).join(" ");
+    if (cur === lkey) { buildLines(lrc, pseudo); layoutLyrics(); }
+  }
+
+  function updateGlow(url) {
+    if (!url) return;
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = 8; c.height = 8;
+        const g = c.getContext("2d"); g.drawImage(im, 0, 0, 8, 8);
+        const d = g.getImageData(0, 0, 8, 8).data;
+        let r = 0, gg = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = d[i] + d[i + 1] + d[i + 2];
+          if (lum > 60 && lum < 720) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+        }
+        if (!n) return;
+        r = Math.round(r / n); gg = Math.round(gg / n); b = Math.round(b / n);
+        document.documentElement.style.setProperty("--glow", `rgba(${r},${gg},${b},.55)`);
+        document.documentElement.style.setProperty("--glow2", `rgba(${Math.round(r * .6)},${Math.round(gg * .6)},${Math.round(b * .6)},.5)`);
+      } catch {}
+    };
+    im.src = url;
   }
   async function bootDefault() {
     const items = await youtubeSearch(DEFAULT_QUERY);
