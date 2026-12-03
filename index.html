@@ -1138,6 +1138,8 @@
   const progress = $("progress"), island = $("island"), eqBars = [...document.querySelectorAll("#islEq i")];
   let active = -1, t0 = 0, lastTs = performance.now();
   let saveTimer = 0, snap = false, dragging = false, repeatOne = false, expectedDuration = 0;
+  let frozenTime = 0;
+  const isAd = () => mode() === "yt" && ytReady && expectedDuration > 0 && Math.abs((yt.getDuration ? yt.getDuration() : 0) - expectedDuration) >= 5;
 
   const SKEY = "songflow_stats";
   let stats = {}; try { stats = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch {}
@@ -1241,7 +1243,12 @@
 
   function tick(ts) {
     const dt = Math.min(.05, (ts - lastTs) / 1000); lastTs = ts;
-    const t = now() || 0, playing = isPlaying();
+    const ad = isAd();
+    if (!ad) frozenTime = now() || 0;
+    const t = ad ? frozenTime : (now() || 0);
+    const playing = isPlaying() && !ad;
+    if (ad) { if (stateEl.textContent !== "Реклама") { stateEl.textContent = "Реклама"; stateEl.classList.remove("hot"); } }
+    else if (playing && stateEl.textContent === "Реклама") setPlaying(true);
     if (mode() === "yt" && !playing && ytState === YT_PLAYING && active >= 0) {
       // идёт реклама — замораживаем текст на текущей позиции без прогресса
     }
@@ -1262,7 +1269,7 @@
     followLyrics(snap);
     snap = false;
 
-    const tot = total() || 0;
+    const tot = ad ? (expectedDuration || 0) : (total() || 0);
     const p = tot ? clamp(t / tot, 0, 1) : 0;
     bar.style.width = (p * 100) + "%";
     curEl.textContent = fmt(t);
