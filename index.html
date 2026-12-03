@@ -198,10 +198,11 @@
   #playBtn svg { width: 22px; height: 24px; }
   #volBtn { width: 12px; color: rgba(255,255,255,.55); } #volBtn svg { width: 12px; height: 12px; }
   #volBtn.muted { opacity: .4; }
-  .c-lyr { position: absolute; left: 363px; top: 0; width: 27px; height: 26px; border-radius: 8px; background: #fff; color: #17101a; }
-  .c-lyr svg { width: 15px; height: 15px; }
-  .c-air { position: absolute; left: 407px; top: 0; width: 28px; color: rgba(255,255,255,.82); }
-  .c-air svg { width: 22px; height: 20px; }
+  .c-rep { position: absolute; left: 385px; top: 0; width: 28px; height: 26px; }
+  .c-rep svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .c-rep .rep-one { display: none; fill: currentColor; stroke: none; }
+  .c-rep.on { color: var(--accent); }
+  .c-rep.on .rep-one { display: block; }
 
   #vol {
     -webkit-appearance: none; appearance: none; margin: 0; outline: none; cursor: pointer;
@@ -341,8 +342,8 @@
   .stage.portrait .ctl svg { width: 26px; height: 26px; }
   .stage.portrait #playBtn svg { width: 28px; height: 30px; }
   .stage.portrait .c-mid { left: 50%; gap: 26px; }
-  .stage.portrait .c-lyr { left: 352px; width: 44px; height: 44px; border-radius: 12px; }
-  .stage.portrait .c-air { left: 404px; width: 44px; height: 44px; }
+  .stage.portrait .c-rep { left: 378px; width: 44px; height: 44px; border-radius: 12px; }
+  .stage.portrait .c-rep svg { width: 26px; height: 26px; }
   .stage.portrait .rbtn { width: 42px; height: 42px; }
   .stage.portrait .rbtn svg { width: 21px; height: 21px; }
   .stage.portrait #vol { width: 84px; height: 5px; }
@@ -414,11 +415,8 @@
               <svg viewBox="0 0 24 24"><path d="M13 6v12l9-6zM2 6v12l9-6z"/></svg>
             </button>
           </div>
-          <button class="ctl c-lyr" id="lyrBtn" title="текст песни">
-            <svg viewBox="0 0 24 24"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5.5 4.2c-.5.4-1.2 0-1.2-.6V18H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/></svg>
-          </button>
-          <button class="ctl c-air" id="devBtn" title="устройство">
-            <svg viewBox="0 0 24 22"><path d="M5 3h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.2l-1.8-1.8H19V5H5v8.2h4L7.2 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 12l6 7.5H6z"/></svg>
+          <button class="ctl c-rep" id="repBtn" title="повтор списка">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/><text class="rep-one" x="18" y="9" font-size="8" font-weight="800" text-anchor="middle">1</text></svg>
           </button>
         </div>
       </div>
@@ -630,9 +628,9 @@
             if (mutedByUnlock) { mutedByUnlock = false; yt.unMute(); volBtn.classList.remove("muted"); }
             setPlaying(true);
           } else if (e.data === YT_ENDED) {
-            setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot");
             saveStats(); renderStats();
-            stepQueue(1);
+            if (repeatOne) { yt.seekTo(0, true); yt.playVideo(); }
+            else { setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); stepQueue(1); }
           } else if (e.data === YT_BUFFERING) {
             stateEl.textContent = "Гружу…"; stateEl.classList.remove("hot");
           } else setPlaying(false);
@@ -647,9 +645,9 @@
   audioEl.addEventListener("pause", () => { if (mode() === "audius") { setPlaying(false); saveStats(); renderStats(); } });
   audioEl.addEventListener("ended", () => {
     if (mode() === "audius") {
-      setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot");
       saveStats(); renderStats();
-      stepQueue(1);
+      if (repeatOne) { audioEl.currentTime = 0; audioEl.play().catch(() => {}); }
+      else { setPlaying(false); stateEl.textContent = "Дослушано"; stateEl.classList.add("hot"); stepQueue(1); }
     }
   });
 
@@ -1137,7 +1135,7 @@
   const weekNum = $("weekNum"), ringArc = $("ringArc"), ringPct = $("ringPct"), stateEl = $("state");
   const progress = $("progress"), island = $("island"), eqBars = [...document.querySelectorAll("#islEq i")];
   let active = -1, t0 = 0, lastTs = performance.now();
-  let saveTimer = 0, snap = false, dragging = false;
+  let saveTimer = 0, snap = false, dragging = false, repeatOne = false;
 
   const SKEY = "songflow_stats";
   let stats = {}; try { stats = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch {}
@@ -1273,6 +1271,13 @@
     updateEq(ts, playing);
     requestAnimationFrame(tick);
   }
+
+  const repBtn = $("repBtn");
+  repBtn.onclick = () => {
+    repeatOne = !repeatOne;
+    repBtn.classList.toggle("on", repeatOne);
+    repBtn.title = repeatOne ? "повтор одного трека" : "повтор списка";
+  };
 
   playBtn.onclick = () => {
     if (REHEARSAL) { t0 = performance.now(); setPlaying(!document.body.classList.contains("playing")); return; }
