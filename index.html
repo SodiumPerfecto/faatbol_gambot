@@ -1139,7 +1139,14 @@
   let active = -1, t0 = 0, lastTs = performance.now();
   let saveTimer = 0, snap = false, dragging = false, repeatOne = false, expectedDuration = 0;
   let frozenTime = 0;
-  const isAd = () => mode() === "yt" && ytReady && expectedDuration > 0 && Math.abs((yt.getDuration ? yt.getDuration() : 0) - expectedDuration) >= 5;
+  const isAd = () => {
+    if (mode() !== "yt" || !ytReady || !expectedDuration) return false;
+    const d = yt.getDuration ? yt.getDuration() : 0;
+    if (Math.abs(d - expectedDuration) >= 5) return true;
+    const f = yt.getVideoLoadedFraction ? yt.getVideoLoadedFraction() : 1;
+    const t = yt.getCurrentTime ? yt.getCurrentTime() : 0;
+    return ytState === YT_PLAYING && f < 0.01 && t > 0.5;
+  };
 
   const SKEY = "songflow_stats";
   let stats = {}; try { stats = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch {}
