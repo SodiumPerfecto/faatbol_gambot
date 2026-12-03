@@ -1145,7 +1145,7 @@
     if (Math.abs(d - expectedDuration) >= 5) return true;
     const f = yt.getVideoLoadedFraction ? yt.getVideoLoadedFraction() : 1;
     const t = yt.getCurrentTime ? yt.getCurrentTime() : 0;
-    return ytState === YT_PLAYING && f < 0.01 && t > 0.5;
+    return f < 0.01 && t > 0.5;
   };
 
   const SKEY = "songflow_stats";
@@ -1251,9 +1251,10 @@
   function tick(ts) {
     const dt = Math.min(.05, (ts - lastTs) / 1000); lastTs = ts;
     const ad = isAd();
-    if (!ad) frozenTime = now() || 0;
-    const t = ad ? frozenTime : (now() || 0);
-    const playing = isPlaying() && !ad;
+    const live = mode() === "yt" ? (ytState === YT_PLAYING && !ad) : (!audioEl.paused && !audioEl.ended);
+    if (live) frozenTime = now() || 0;
+    const t = live ? (now() || 0) : frozenTime;
+    const playing = live;
     if (ad) { if (stateEl.textContent !== "Реклама") { stateEl.textContent = "Реклама"; stateEl.classList.remove("hot"); } }
     else if (playing && stateEl.textContent === "Реклама") setPlaying(true);
     if (mode() === "yt" && !playing && ytState === YT_PLAYING && active >= 0) {
