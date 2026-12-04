@@ -136,7 +136,7 @@
   #bar::after { content:""; position:absolute; right:-7px; top:50%; width:14px; height:14px; margin-top:-7px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.35); transition:transform .2s cubic-bezier(.34,1.56,.64,1); }
   .controls { position:absolute; left:0; right:0; top:96px; height:26px; }
   .c-vol { position:absolute; left:26px; top:0; height:26px; display:flex; align-items:center; gap:6px; }
-  .c-mid { position:absolute; left:50%; top:0; height:26px; transform:translateX(-50%); display:flex; align-items:center; gap:24px; }
+  .c-mid { position:absolute; left:50%; top:0; height:26px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; }
   .ctl { width:27px; height:26px; padding:0; border:none; background:none; color:#fff; cursor:pointer; display:grid; place-items:center; transition:transform .3s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
   .ctl:active { transform:scale(.85); } .ctl svg { width:22px; height:22px; fill:currentColor; }
   #playBtn svg { width:22px; height:24px; } #volBtn { width:16px; color:rgba(255,255,255,.55); } #volBtn svg { width:16px; height:16px; } #volBtn.muted { opacity:.4; }
@@ -190,7 +190,7 @@
   .stage.portrait .player { height:176px; } .stage.portrait .p-title { right:172px; } .stage.portrait #artist { right:172px; } .stage.portrait .p-row { top:82px; }
   .stage.portrait .progress { height:6px; } .stage.portrait .progress::before { inset:-14px 0; } .stage.portrait #bar::after { width:16px; height:16px; margin-top:-8px; right:-8px; }
   .stage.portrait .controls { top:118px; height:46px; } .stage.portrait .ctl { width:46px; height:46px; } .stage.portrait .ctl svg { width:26px; height:26px; }
-  .stage.portrait #playBtn svg { width:28px; height:30px; } .stage.portrait .c-mid { left:50%; gap:26px; }
+  .stage.portrait #playBtn svg { width:28px; height:30px; } .stage.portrait .c-mid { left:50%; gap:8px; } .stage.portrait .c-mid .ctl { width:38px; }
   .stage.portrait .c-vol, .stage.portrait .c-mid { height:46px; }
   .stage.portrait .c-rep { left:378px; width:44px; height:44px; border-radius:12px; } .stage.portrait .c-rep svg { width:26px; height:26px; }
   .stage.portrait .rbtn { width:42px; height:42px; } .stage.portrait .rbtn svg { width:21px; height:21px; }
