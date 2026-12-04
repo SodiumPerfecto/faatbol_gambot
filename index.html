@@ -139,7 +139,10 @@
   .c-mid { position:absolute; left:50%; top:0; height:26px; transform:translateX(-50%); display:flex; align-items:center; gap:24px; }
   .ctl { width:27px; height:26px; padding:0; border:none; background:none; color:#fff; cursor:pointer; display:grid; place-items:center; transition:transform .3s cubic-bezier(.34,1.56,.64,1), opacity .2s; }
   .ctl:active { transform:scale(.85); } .ctl svg { width:22px; height:22px; fill:currentColor; }
-  #playBtn svg { width:22px; height:24px; } #volBtn { width:12px; color:rgba(255,255,255,.55); } #volBtn svg { width:12px; height:12px; } #volBtn.muted { opacity:.4; }
+  #playBtn svg { width:22px; height:24px; } #volBtn { width:16px; color:rgba(255,255,255,.55); } #volBtn svg { width:16px; height:16px; } #volBtn.muted { opacity:.4; }
+#volBtn svg .wv { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+#volBtn.muted svg .wv { display:none; }
+.stage.portrait #volBtn { width:22px; } .stage.portrait #volBtn svg { width:22px; height:22px; }
   .c-rep { position:absolute; left:385px; top:0; width:28px; height:26px; }
   .c-rep svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   .c-rep .rep-one { display:none; fill:currentColor; stroke:none; } .c-rep.on { color:var(--accent); } .c-rep.on .rep-one { display:block; }
@@ -251,7 +254,7 @@
         <div class="p-row"><span id="cur">0:00</span><div class="progress" id="progress"><div id="bar"></div></div><span id="rem">-0:00</span></div>
         <div class="controls">
           <div class="c-vol">
-            <button class="ctl" id="volBtn" title="звук"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3z"/></svg></button>
+            <button class="ctl" id="volBtn" title="звук"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9H3z"/><path class="wv" d="M16.5 9.5c1.6 1.6 1.6 3.4 0 5"/><path class="wv" d="M19 7c3 3 3 7 0 10"/></svg></button>
             <input id="vol" type="range" min="0" max="1" step="0.01" value="0.6">
           </div>
           <div class="c-mid">
@@ -328,7 +331,7 @@
 <script>
   const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
   try { tg?.setHeaderColor?.("#0b070b"); tg?.setBackgroundColor?.("#0b070b"); } catch {}
-  const DEFAULT_QUERY = "xxxtentacion moonlight", FALLBACK_QUERY = "lil peep nuts";
+  const DEFAULT_QUERY = "lil peep nuts", FALLBACK_QUERY = "xxxtentacion moonlight";
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
