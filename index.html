@@ -374,7 +374,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "6";
+  const BUILD = "7";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -672,11 +672,11 @@
     if(sc==="mountains"){
       const hor=PT?H*0.80:H*0.62;
       let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,tint(.05)); gr.addColorStop(1,tint(.22)); g.fillStyle=gr; g.fillRect(0,0,W,hor);
-      const sunX=W*0.72, sunY=hor-S*(PT?0.10:0.16)+Math.sin(t*0.25)*S*0.015, sunR=S*(PT?0.085:0.10);
+      g.beginPath(); g.moveTo(0,H); const dpk=4; for(let i=0;i<=dpk;i++){ const px=i*W/dpk; g.lineTo(px-W/(dpk*2), hor-S*0.10*rnd(i,3,0)-S*0.06); g.lineTo(px, hor-S*(0.16+0.14*rnd(i,4,0))); } g.lineTo(W,hor); g.lineTo(W,H); g.closePath(); g.fillStyle=dark(0.5,0.75); g.fill();
+      const sunX=W*0.72, sunY=hor-S*(PT?0.30:0.20)+Math.sin(t*0.25)*S*0.015, sunR=S*(PT?0.085:0.10);
       gr=g.createRadialGradient(sunX,sunY,0,sunX,sunY,sunR*3.2); gr.addColorStop(0,light(.55)); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(sunX-sunR*3.2,sunY-sunR*3.2,sunR*6.4,sunR*6.4);
       gr=g.createRadialGradient(sunX-sunR*0.3,sunY-sunR*0.3,sunR*0.1,sunX,sunY,sunR); gr.addColorStop(0,"rgba(255,255,255,.98)"); gr.addColorStop(.55,light(.95)); gr.addColorStop(1,tint(.85)); g.fillStyle=gr; g.beginPath(); g.arc(sunX,sunY,sunR,0,6.283); g.fill();
       g.save(); g.translate(sunX,sunY); g.rotate(t*0.05); g.strokeStyle="rgba(255,255,255,.25)"; g.lineWidth=1; for(let k=0;k<3;k++){ g.beginPath(); g.arc(0,0,sunR*(0.45+0.18*k), k*2.1, k*2.1+1.2); g.stroke(); } g.restore();
-      g.beginPath(); g.moveTo(0,H); const dpk=4; for(let i=0;i<=dpk;i++){ const px=i*W/dpk; g.lineTo(px-W/(dpk*2), hor-S*0.10*rnd(i,3,0)-S*0.06); g.lineTo(px, hor-S*(0.16+0.14*rnd(i,4,0))); } g.lineTo(W,hor); g.lineTo(W,H); g.closePath(); g.fillStyle=dark(0.5,0.75); g.fill();
       for(let l=0;l<2;l++){
         const peaks=3+l*2; const base=hor-l*S*0.015; const amp=S*(PT?0.20:0.26)-l*S*0.05;
         for(let i=0;i<peaks;i++){
@@ -769,13 +769,20 @@
     {id:"sys",name:"Фирменный",stack:'"SF Pro Display","Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',href:""},
     {id:"round",name:"Округлый",stack:'"Nunito",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap"},
     {id:"serif",name:"Засечки",stack:'"Playfair Display",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap"},
-    {id:"mono",name:"Моно",stack:'"JetBrains Mono",Consolas,monospace',href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap"}
+    {id:"mono",name:"Моно",stack:'"JetBrains Mono",Consolas,monospace',href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap"},
+    {id:"unbounded",name:"Футура",stack:'"Unbounded",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap"},
+    {id:"caveat",name:"Рукописный",stack:'"Caveat",cursive',href:"https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap"},
+    {id:"oswald",name:"Узкий",stack:'"Oswald",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap"},
+    {id:"rubik",name:"Геометрия",stack:'"Rubik",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap"},
+    {id:"manrope",name:"Современный",stack:'"Manrope",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap"},
+    {id:"russo",name:"Дерзкий",stack:'"Russo One",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Russo+One&display=swap"}
   ];
   let fontId="sys"; try{ fontId=localStorage.getItem("songflow_font")||"sys"; }catch{}
   function loadFont(href){ if(!href||document.querySelector('link[data-sf-font="'+href+'"]'))return; const l=document.createElement("link"); l.rel="stylesheet"; l.href=href; l.setAttribute("data-sf-font",href); document.head.appendChild(l); }
   function applyFont(){ const f=FONTS.find(x=>x.id===fontId)||FONTS[0]; loadFont(f.href); document.documentElement.style.setProperty("--font",f.stack); }
   function openFont(){ openSheet('<div class="sheet-title">Шрифт</div>'+FONTS.map(f=>'<button class="sheet-item" data-f="'+f.id+'">'+f.name+(f.id===fontId?' · выбран':'')+'</button>').join('')+'<button class="sheet-item" id="fBack">Назад</button>');
-    sheetCard.querySelectorAll("[data-f]").forEach(b=>{ b.onclick=()=>{ fontId=b.dataset.f; try{localStorage.setItem("songflow_font",fontId);}catch{} applyFont(); openFont(); toast("Шрифт: "+(FONTS.find(x=>x.id===fontId)||{}).name); }; });
+    FONTS.forEach(f=>loadFont(f.href));
+    sheetCard.querySelectorAll("[data-f]").forEach(b=>{ const f=FONTS.find(x=>x.id===b.dataset.f); if(f)b.style.fontFamily=f.stack; b.onclick=()=>{ fontId=b.dataset.f; try{localStorage.setItem("songflow_font",fontId);}catch{} applyFont(); openFont(); toast("Шрифт: "+(FONTS.find(x=>x.id===fontId)||{}).name); }; });
     $("fBack").onclick=openMenu; }
   applyFont();
 
