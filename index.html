@@ -375,7 +375,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "1";
+  const BUILD = "2";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -650,7 +650,7 @@
     html+='<button class="color-row'+(theme.mode==="auto"?' on':'')+'" id="crAuto"><span class="color-dot" style="background:linear-gradient(135deg,#fff,#000)"></span>Под обложку</button>';
     openSheet(html);
     sheetCard.querySelectorAll(".bg-card").forEach(card=>{ paintScene(card.querySelector("canvas").getContext("2d"),300,148,2.6,card.dataset.sc); });
-    sheetCard.querySelectorAll("[data-sc]").forEach(b=>{ b.onclick=()=>{ const s=SCENES.find(x=>x.id===b.dataset.sc); scene=s.id; try{localStorage.setItem("songflow_scene",scene);}catch{} theme={mode:"custom",h:s.h,s:s.s,l:s.l}; saveTheme(); applyAccent(theme.h,theme.s,theme.l); openTheme(); toast("Фон: "+s.name); }; });
+    sheetCard.querySelectorAll("[data-sc]").forEach(b=>{ b.onclick=()=>{ const s=SCENES.find(x=>x.id===b.dataset.sc); scene=s.id; try{localStorage.setItem("songflow_scene",scene);}catch{} openTheme(); toast("Фон: "+s.name); }; });
     $("crWheel").onclick=openColor;
     $("crAuto").onclick=()=>{ theme.mode="auto"; saveTheme(); updateGlow(TRACK.cover); openTheme(); toast("Цвет: под обложку"); };
   }
@@ -699,9 +699,12 @@
       for(let b=0;b<7;b++){ g.beginPath(); for(let x=0;x<=W;x+=14){ const y=H*(0.2+0.09*b)+Math.sin(x/160+t*0.5+b*0.9)*S*0.05+Math.sin(x/60-t*0.35+b)*S*0.02; x?g.lineTo(x,y):g.moveTo(x,y); } g.strokeStyle=`rgba(255,255,255,${0.05+0.05*Math.abs(Math.sin(t*0.6+b))})`; g.lineWidth=S*0.016; g.stroke(); g.strokeStyle=tint(.10); g.lineWidth=1.5; g.stroke(); }
     } else if(sc==="city"){
       g.fillStyle="rgba(8,9,12,1)"; g.fillRect(0,0,W,H);
+      const nb=Math.max(7,Math.round(W/95)); const bw2=W/nb;
+      for(let i=0;i<=nb;i++){ const x=i*bw2-bw2*0.5; const bh=H*(0.30+0.38*rnd(i,11,0)); g.fillStyle="rgba(16,20,28,1)"; g.fillRect(x,H-bh,bw2,bh); }
       const n=Math.max(6,Math.round(W/110)); const bw=W/n;
-      for(let i=0;i<n;i++){ const bh=H*(0.18+0.30*rnd(i,7,0)); const x=i*bw; const y=H-bh;
-        g.fillStyle="rgba(28,33,44,1)"; g.fillRect(x,y,bw-3,bh);
+      for(let i=0;i<n;i++){ const bh=H*(0.25+0.35*rnd(i,7,0)); const x=i*bw; const y=H-bh;
+        g.fillStyle="rgba(28,33,44,1)"; g.fillRect(x,y,bw,bh);
+        g.fillStyle="rgba(8,9,12,1)"; g.fillRect(x+bw-2,y,2,bh);
         g.fillStyle=tint(.22); g.fillRect(x,y,2,bh);
         const cols=Math.max(2,Math.floor(bw/16)), rows=Math.max(3,Math.floor(bh/22));
         for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
