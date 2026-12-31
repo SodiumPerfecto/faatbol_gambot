@@ -382,7 +382,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "12";
+  const BUILD = "13";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -739,7 +739,7 @@
         pts.push({
           cx:((gx+0.5+(h1-0.5)*0.84)/cols)*W + Math.sin(t*0.30+h5*6.28)*S*0.004,
           cy:((gy+0.5+(h2-0.5)*0.84)/rows)*H + Math.cos(t*0.26+h4*6.28)*S*0.004,
-          h3,h4,h5, wf:0.50+0.28*hash2(gx,gy,8), s:0
+          h3,h4,h5, wf:0.50+0.28*hash2(gx,gy,8), s:0, far:false
         });
       }
       for(let i=0;i<pts.length;i++){
@@ -747,23 +747,25 @@
         for(let j=0;j<pts.length;j++){ if(j===i)continue; const q=pts[j]; const d=Math.hypot(p.cx-q.cx,p.cy-q.cy); if(d<md)md=d; }
         p.s=Math.min(S*(0.020+0.062*p.h3), md*0.42);
       }
-      const FC=9, FR=11;
-      for(let gy=0;gy<FR;gy++)for(let gx=0;gx<FC;gx++){
+      let added=0;
+      const FC=7, FR=9;
+      for(let gy=0;gy<FR && added<10;gy++)for(let gx=0;gx<FC && added<10;gx++){
         const h1=hash2(gx+101,gy+202,11), h2=hash2(gx+101,gy+202,12), h3=hash2(gx+101,gy+202,13), h4=hash2(gx+101,gy+202,14), h5=hash2(gx+101,gy+202,15);
         const cx=((gx+0.5+(h1-0.5)*0.8)/FC)*W + Math.sin(t*0.28+h5*6.28)*S*0.002;
         const cy=((gy+0.5+(h2-0.5)*0.8)/FR)*H + Math.cos(t*0.24+h4*6.28)*S*0.002;
         let cl=1e9;
         for(const q of pts){ const d=Math.hypot(cx-q.cx,cy-q.cy)-q.s; if(d<cl)cl=d; }
-        if(cl>S*0.034){ pts.push({cx,cy,h3,h4,h5,wf:0.50+0.28*hash2(gx+101,gy+202,16), s:Math.min(S*(0.018+0.026*h3), cl*0.78)}); }
+        if(cl>S*0.09){ pts.push({cx,cy,h3,h4,h5,wf:0.50+0.28*hash2(gx+101,gy+202,16), s:Math.min(S*(0.016+0.022*h3), cl*0.72), far:true}); added++; }
       }
       for(const p of pts){
         const s=p.s;
         const rot=t*(0.22+0.28*p.h4)+p.h5*6.28;
         const pulse=0.5+0.5*Math.sin(t*(0.7+0.6*p.h3)+p.h5*6.28);
+        const fa=p.far?0.72:1;
         g.save(); g.translate(p.cx,p.cy); g.rotate(rot);
         g.beginPath(); g.moveTo(0,-s); g.lineTo(s*p.wf,0); g.lineTo(0,s); g.lineTo(-s*p.wf,0); g.closePath();
-        g.fillStyle=tint(.24+.28*pulse); g.fill(); g.strokeStyle=light(.38+.24*pulse); g.lineWidth=1.2; g.stroke();
-        g.beginPath(); g.moveTo(0,-s); g.lineTo(0,s); g.moveTo(-s*p.wf,0); g.lineTo(s*p.wf,0); g.strokeStyle=tint(.30); g.lineWidth=1; g.stroke();
+        g.fillStyle=tint((.24+.28*pulse)*fa); g.fill(); g.strokeStyle=light((.38+.24*pulse)*fa); g.lineWidth=1.2; g.stroke();
+        g.beginPath(); g.moveTo(0,-s); g.lineTo(0,s); g.moveTo(-s*p.wf,0); g.lineTo(s*p.wf,0); g.strokeStyle=tint(.30*fa); g.lineWidth=1; g.stroke();
         g.restore();
       }
     } else if(sc==="silk"){
