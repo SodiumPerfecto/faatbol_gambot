@@ -374,7 +374,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "3";
+  const BUILD = "4";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -434,9 +434,9 @@
   fit(); setTab("home");
 
   const cv=$("stars"),cx=cv.getContext("2d");let stars=[];
-  function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);if(!stars.length)stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.45,s:Math.random()*5+2,p:Math.random()*6.28,pink:Math.random()<.25}));}
+  function resize(){cv.width=Math.round(innerWidth);cv.height=Math.round(innerHeight);cx.setTransform(1,0,0,1,0,0);if(!stars.length)stars=Array.from({length:120},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.45,s:Math.random()*5+2,p:Math.random()*6.28,pink:Math.random()<.25}));}
   addEventListener("resize",resize);resize();let starLast=performance.now();
-    function drawStars(ts){const dt=Math.min(.05,(ts-starLast)/1000);starLast=ts;const dw=Math.round(innerWidth*devicePixelRatio),dh=Math.round(innerHeight*devicePixelRatio);if(cv.width!==dw||cv.height!==dh)resize();cx.clearRect(0,0,innerWidth,innerHeight);try{paintScene(cx,innerWidth,innerHeight,ts/1000,scene);}catch(e){}for(const st of stars){st.x-=st.s*dt/innerWidth;st.y+=st.s*dt*.4/innerHeight;if(st.x<0)st.x+=1;if(st.y>1)st.y-=1;cx.globalAlpha=.18+.5*Math.abs(Math.sin(st.p+ts/1700));cx.fillStyle=st.pink?`rgb(${Math.round(ACCENT.r+(255-ACCENT.r)*.45)},${Math.round(ACCENT.g+(255-ACCENT.g)*.45)},${Math.round(ACCENT.b+(255-ACCENT.b)*.45)})`:"#fff";cx.beginPath();cx.arc(st.x*innerWidth,st.y*innerHeight,st.r,0,6.283);cx.fill();}cx.globalAlpha=1;requestAnimationFrame(drawStars);}
+    function drawStars(ts){const dt=Math.min(.05,(ts-starLast)/1000);starLast=ts;if(cv.width!==Math.round(innerWidth)||cv.height!==Math.round(innerHeight))resize();cx.clearRect(0,0,innerWidth,innerHeight);try{paintScene(cx,innerWidth,innerHeight,ts/1000,scene);}catch(e){}for(const st of stars){st.x-=st.s*dt/innerWidth;st.y+=st.s*dt*.4/innerHeight;if(st.x<0)st.x+=1;if(st.y>1)st.y-=1;cx.globalAlpha=.18+.5*Math.abs(Math.sin(st.p+ts/1700));cx.fillStyle=st.pink?`rgb(${Math.round(ACCENT.r+(255-ACCENT.r)*.45)},${Math.round(ACCENT.g+(255-ACCENT.g)*.45)},${Math.round(ACCENT.b+(255-ACCENT.b)*.45)})`:"#fff";cx.beginPath();cx.arc(st.x*innerWidth,st.y*innerHeight,st.r,0,6.283);cx.fill();}cx.globalAlpha=1;requestAnimationFrame(drawStars);}
   requestAnimationFrame(drawStars);
 
   const STOP_WORDS=new Set(['official','video','audio','music','lyric','lyrics','lyricvideo','officialvideo','officialaudio','visual','visualizer','visualiser','prod','producer','produced','by','feat','ft','featuring','with','vs','remix','remixes','remixed','edit','edits','version','versions','ver','radio','extended','clean','explicit','dirty','remaster','remastered','live','concert','performance','acoustic','studio','hq','hd','4k','8k','8d','9d','7d','6d','5d','3d','mono','stereo','flac','mp3','wav','slowed','sloweddown','reverb','sped','speed','spedup','speedup','loop','nightcore','daycore','premiere','премьера','клип','клипа','клипы','mv','мв','single','singles','track','tracks','song','songs','type','beat','beats','album','albums','ep','lp','deluxe','bonus','demo','intro','outro','interlude','skit','acapella','acappella','instrumental','karaoke','backing','cover','covers','кавер','кавера','текст','текста','слова','лирика','лирикс','минус','песня','песни','музыка','аудио','видео','концерт','качество','1080p','720p','2160p','full','tiktok','spotify','youtube','ytmusic','yt','topic','vevo','bass','boosted','boost','bassboosted','ultra','dj','mix','mixed','mashup','flip','vip','bootleg','bootlegs']);
@@ -656,7 +656,7 @@
 
   const tint=a=>`rgba(${ACCENT.r},${ACCENT.g},${ACCENT.b},${a})`;
   const light=a=>`rgba(${Math.round(ACCENT.r+(255-ACCENT.r)*.6)},${Math.round(ACCENT.g+(255-ACCENT.g)*.6)},${Math.round(ACCENT.b+(255-ACCENT.b)*.6)},${a})`;
-  const dark=(f,a)=>`rgba(${Math.round(ACCENT.r*f*0.3)},${Math.round(ACCENT.g*f*0.3)},${Math.round(ACCENT.b*f*0.35)},${a})`;
+  const dark=(f,a)=>`rgba(${Math.round(ACCENT.r*f*0.45)},${Math.round(ACCENT.g*f*0.45)},${Math.round(ACCENT.b*f*0.5)},${a})`;
   const fract=v=>v-Math.floor(v);
   const rnd=(a,b,c)=>fract(Math.sin(a*12.9898+(b||0)*78.233+(c||0)*37.719)*43758.5453);
   function ambOverlay(g,W,H){
@@ -697,10 +697,10 @@
     } else if(sc==="city"){
       g.fillStyle="rgba(8,9,12,1)"; g.fillRect(0,0,W,H);
       const nb=Math.max(7,Math.round(W/95)); const bw2=W/nb;
-      for(let i=0;i<=nb;i++){ const x=i*bw2-bw2*0.5; const bh=H*(0.30+0.38*rnd(i,11,0)); g.fillStyle="rgba(16,20,28,1)"; g.fillRect(x,H-bh,bw2,bh); }
+      for(let i=0;i<=nb;i++){ const x=i*bw2-bw2*0.5; const bh=H*(0.30+0.38*rnd(i,11,0)); g.fillStyle="rgba(22,27,38,1)"; g.fillRect(x,H-bh,bw2,bh); }
       const n=Math.max(6,Math.round(W/110)); const bw=W/n;
       for(let i=0;i<n;i++){ const bh=H*(0.25+0.35*rnd(i,7,0)); const x=i*bw; const y=H-bh;
-        g.fillStyle="rgba(28,33,44,1)"; g.fillRect(x,y,bw,bh);
+        g.fillStyle="rgba(38,45,60,1)"; g.fillRect(x,y,bw,bh);
         g.fillStyle="rgba(8,9,12,1)"; g.fillRect(x+bw-2,y,2,bh);
         g.fillStyle=tint(.22); g.fillRect(x,y,2,bh);
         const cols=Math.max(2,Math.floor(bw/16)), rows=Math.max(3,Math.floor(bh/22));
