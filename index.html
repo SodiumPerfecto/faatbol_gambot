@@ -382,7 +382,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "11";
+  const BUILD = "12";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -536,9 +536,10 @@
   function openDelete(pl){openSheet('<div class="sheet-title">'+esc(pl.name)+'</div><button class="sheet-item danger" id="dlYes">Удалить плейлист</button><button class="sheet-item" id="dlNo">Отмена</button>');
     $("dlNo").onclick=closeSheet;
     $("dlYes").onclick=()=>{playlists=playlists.filter(p=>p.id!==pl.id);if(libView.type==="pl"&&libView.id===pl.id)libView={type:"root"};savePls();closeSheet();renderLibrary();toast("Плейлист удалён");};}
-  function openPicker(){let html='<div class="sheet-title">В какой плейлист?</div>';playlists.forEach((pl,i)=>{html+='<button class="sheet-item" data-pl="'+i+'"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span>'+esc(pl.name)+'</span><span class="cnt">'+pl.tracks.length+'</span></button>';});html+='<button class="sheet-item" id="pkNew">＋&nbsp; Новый плейлист</button>';openSheet(html);
+  function openPicker(){let html='<div class="sheet-title">В какой плейлист?</div>';playlists.forEach((pl,i)=>{html+='<button class="sheet-item" data-pl="'+i+'"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span>'+esc(pl.name)+'</span><span class="cnt">'+pl.tracks.length+'</span></button>';});html+='<button class="sheet-item" id="pkNew">＋&nbsp; Новый плейлист</button><button class="sheet-item" id="pkBack">Назад</button>';openSheet(html);
     sheetCard.querySelectorAll("[data-pl]").forEach(b=>{b.onclick=()=>{const pl=playlists[+b.dataset.pl];const ok=addToPlaylist(pl,currentMeta());closeSheet();toast(ok?"Добавлено в «"+pl.name+"»":"Уже в «"+pl.name+"»");};});
-    $("pkNew").onclick=()=>openCreate(true);}
+    $("pkNew").onclick=()=>openCreate(true);
+    $("pkBack").onclick=openMenu;}
   function openCreate(addCurrent){openSheet('<div class="sheet-title">Новый плейлист</div><input class="sheet-input" id="plName" placeholder="Название…" maxlength="40"><div class="sheet-actions"><button class="sheet-btn ghost" id="plCancel">Отмена</button><button class="sheet-btn primary" id="plOk">Создать</button></div>');
     const inp=$("plName");setTimeout(()=>inp.focus(),60);$("plCancel").onclick=closeSheet;
     $("plOk").onclick=()=>{const name=inp.value.trim();if(!name){inp.focus();return;}const pl={id:"p"+Date.now(),name,tracks:[]};if(addCurrent)pl.tracks.push(currentMeta());playlists.push(pl);savePls();closeSheet();toast("Плейлист «"+name+"» создан");if($("screenLib").classList.contains("on"))renderLibrary();};}
@@ -675,6 +676,7 @@
     html+='</div><div class="sheet-sec">Цвет<em>можно любой к любому фону</em></div>';
     html+='<button class="color-row'+(theme.mode==="custom"?' on':'')+'" id="crWheel"><canvas class="color-dot" id="dotWheel" width="68" height="68"></canvas>Выбрать самому</button>';
     html+='<button class="color-row'+(theme.mode==="auto"?' on':'')+'" id="crAuto"><canvas class="color-dot" id="dotAuto" width="68" height="68"></canvas>Под обложку</button>';
+    html+='<button class="sheet-item" id="thBack">Назад</button>';
     openSheet(html);
     (function(){const c=$("dotWheel");if(c){const g=c.getContext("2d");for(let a=0;a<360;a+=2){g.beginPath();g.moveTo(34,34);g.arc(34,34,34,(a-91)*Math.PI/180,(a-89)*Math.PI/180);g.closePath();g.fillStyle="hsl("+a+" 100% 55%)";g.fill();}const rg=g.createRadialGradient(34,34,0,34,34,34);rg.addColorStop(0,"rgba(255,255,255,.95)");rg.addColorStop(.5,"rgba(255,255,255,.30)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.beginPath();g.arc(34,34,34,0,6.283);g.fill();}})();
     (function(){const c=$("dotAuto");if(c){const g=c.getContext("2d");const lg=g.createLinearGradient(0,0,68,68);lg.addColorStop(0,"#ffffff");lg.addColorStop(1,"#000000");g.fillStyle=lg;g.fillRect(0,0,68,68);}})();
@@ -682,6 +684,7 @@
     sheetCard.querySelectorAll("[data-sc]").forEach(b=>{ b.onclick=()=>{ const s=SCENES.find(x=>x.id===b.dataset.sc); scene=s.id; try{localStorage.setItem("songflow_scene",scene);}catch{} openTheme(); toast("Фон: "+s.name); }; });
     $("crWheel").onclick=openColor;
     $("crAuto").onclick=()=>{ theme.mode="auto"; saveTheme(); updateGlow(TRACK.cover); openTheme(); toast("Цвет: под обложку"); };
+    $("thBack").onclick=openMenu;
   }
 
   const tint=a=>`rgba(${ACCENT.r},${ACCENT.g},${ACCENT.b},${a})`;
@@ -736,13 +739,25 @@
         pts.push({
           cx:((gx+0.5+(h1-0.5)*0.84)/cols)*W + Math.sin(t*0.30+h5*6.28)*S*0.004,
           cy:((gy+0.5+(h2-0.5)*0.84)/rows)*H + Math.cos(t*0.26+h4*6.28)*S*0.004,
-          h3,h4,h5, wf:0.50+0.28*hash2(gx,gy,8)
+          h3,h4,h5, wf:0.50+0.28*hash2(gx,gy,8), s:0
         });
       }
       for(let i=0;i<pts.length;i++){
         const p=pts[i]; let md=1e9;
         for(let j=0;j<pts.length;j++){ if(j===i)continue; const q=pts[j]; const d=Math.hypot(p.cx-q.cx,p.cy-q.cy); if(d<md)md=d; }
-        const s=Math.min(S*(0.020+0.062*p.h3), md*0.42);
+        p.s=Math.min(S*(0.020+0.062*p.h3), md*0.42);
+      }
+      const FC=9, FR=11;
+      for(let gy=0;gy<FR;gy++)for(let gx=0;gx<FC;gx++){
+        const h1=hash2(gx+101,gy+202,11), h2=hash2(gx+101,gy+202,12), h3=hash2(gx+101,gy+202,13), h4=hash2(gx+101,gy+202,14), h5=hash2(gx+101,gy+202,15);
+        const cx=((gx+0.5+(h1-0.5)*0.8)/FC)*W + Math.sin(t*0.28+h5*6.28)*S*0.002;
+        const cy=((gy+0.5+(h2-0.5)*0.8)/FR)*H + Math.cos(t*0.24+h4*6.28)*S*0.002;
+        let cl=1e9;
+        for(const q of pts){ const d=Math.hypot(cx-q.cx,cy-q.cy)-q.s; if(d<cl)cl=d; }
+        if(cl>S*0.034){ pts.push({cx,cy,h3,h4,h5,wf:0.50+0.28*hash2(gx+101,gy+202,16), s:Math.min(S*(0.018+0.026*h3), cl*0.78)}); }
+      }
+      for(const p of pts){
+        const s=p.s;
         const rot=t*(0.22+0.28*p.h4)+p.h5*6.28;
         const pulse=0.5+0.5*Math.sin(t*(0.7+0.6*p.h3)+p.h5*6.28);
         g.save(); g.translate(p.cx,p.cy); g.rotate(rot);
