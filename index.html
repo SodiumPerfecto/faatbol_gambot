@@ -96,6 +96,7 @@
   .sheet { position:absolute; inset:0; z-index:60; display:none; } .sheet.open { display:block; }
   .sheet-back { position:absolute; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(6px); }
   .sheet-card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(420px, calc(100% - 48px)); max-height:70%; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:8px; scrollbar-width:thin; scrollbar-color:rgba(var(--accent-rgb),.55) transparent; }
+  .sheet-card::-webkit-scrollbar { width:6px; } .sheet-card::-webkit-scrollbar-track { background:rgba(255,255,255,.06); border-radius:999px; } .sheet-card::-webkit-scrollbar-thumb { background:rgba(var(--accent-rgb),.55); border-radius:999px; } .sheet-card::-webkit-scrollbar-thumb:hover { background:rgba(var(--accent-rgb),.85); }
   .sheet-title { font-size:18px; font-weight:800; margin:0 0 6px; }
   .sheet-item { display:flex; align-items:center; gap:12px; width:100%; text-align:left; border:none; cursor:pointer; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.06); color:#fff; font-size:15px; font-weight:600; }
   .sheet-item:active { background:rgba(var(--accent-rgb),.3); }
@@ -374,7 +375,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "7";
+  const BUILD = "8";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -673,7 +674,7 @@
       const hor=PT?H*0.80:H*0.62;
       let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,tint(.05)); gr.addColorStop(1,tint(.22)); g.fillStyle=gr; g.fillRect(0,0,W,hor);
       g.beginPath(); g.moveTo(0,H); const dpk=4; for(let i=0;i<=dpk;i++){ const px=i*W/dpk; g.lineTo(px-W/(dpk*2), hor-S*0.10*rnd(i,3,0)-S*0.06); g.lineTo(px, hor-S*(0.16+0.14*rnd(i,4,0))); } g.lineTo(W,hor); g.lineTo(W,H); g.closePath(); g.fillStyle=dark(0.5,0.75); g.fill();
-      const sunX=W*0.72, sunY=hor-S*(PT?0.30:0.20)+Math.sin(t*0.25)*S*0.015, sunR=S*(PT?0.085:0.10);
+      const sunX=W*0.72, sunY=hor-S*(PT?0.20:0.18)+Math.sin(t*0.25)*S*0.015, sunR=S*(PT?0.085:0.10);
       gr=g.createRadialGradient(sunX,sunY,0,sunX,sunY,sunR*3.2); gr.addColorStop(0,light(.55)); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(sunX-sunR*3.2,sunY-sunR*3.2,sunR*6.4,sunR*6.4);
       gr=g.createRadialGradient(sunX-sunR*0.3,sunY-sunR*0.3,sunR*0.1,sunX,sunY,sunR); gr.addColorStop(0,"rgba(255,255,255,.98)"); gr.addColorStop(.55,light(.95)); gr.addColorStop(1,tint(.85)); g.fillStyle=gr; g.beginPath(); g.arc(sunX,sunY,sunR,0,6.283); g.fill();
       g.save(); g.translate(sunX,sunY); g.rotate(t*0.05); g.strokeStyle="rgba(255,255,255,.25)"; g.lineWidth=1; for(let k=0;k<3;k++){ g.beginPath(); g.arc(0,0,sunR*(0.45+0.18*k), k*2.1, k*2.1+1.2); g.stroke(); } g.restore();
