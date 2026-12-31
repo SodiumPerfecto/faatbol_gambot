@@ -374,7 +374,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "4";
+  const BUILD = "5";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -502,8 +502,8 @@
     wheel.addEventListener("pointerdown",e=>{try{wheel.setPointerCapture(e.pointerId);}catch{}pick(e);});
     wheel.addEventListener("pointermove",e=>{if(e.buttons)pick(e);});
     place();
-    $("cwCancel").onclick=closeSheet;
-    $("cwApply").onclick=()=>{theme={mode:"custom",h:pendingColor.h,s:pendingColor.s,l:pendingColor.l};saveTheme();applyAccent(theme.h,theme.s,theme.l);closeSheet();toast("Кастомный цвет применён");};
+    $("cwCancel").onclick=openTheme;
+    $("cwApply").onclick=()=>{theme={mode:"custom",h:pendingColor.h,s:pendingColor.s,l:pendingColor.l};saveTheme();applyAccent(theme.h,theme.s,theme.l);openTheme();toast("Кастомный цвет применён");};
   }
   function openDelete(pl){openSheet('<div class="sheet-title">'+esc(pl.name)+'</div><button class="sheet-item danger" id="dlYes">Удалить плейлист</button><button class="sheet-item" id="dlNo">Отмена</button>');
     $("dlNo").onclick=closeSheet;
@@ -665,13 +665,13 @@
     gr=g.createRadialGradient(W*0.52,H*1.12,0,W*0.52,H*1.12,Math.max(W,H)*0.5);gr.addColorStop(0,tint(.4));gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(0,0,W,H);
   }
   function paintScene(g,W,H,t,sc){
-    const S=Math.min(W,H); g.clearRect(0,0,W,H);
+    const S=Math.min(W,H); const PT=H>W*1.15; g.clearRect(0,0,W,H);
     if(sc==="clean")return;
     if(sc==="mountains"){
-      const hor=H*0.62; let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,tint(.06)); gr.addColorStop(1,tint(.26)); g.fillStyle=gr; g.fillRect(0,0,W,hor);
+      const hor=PT?H*0.80:H*0.62; let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,tint(.06)); gr.addColorStop(1,tint(.26)); g.fillStyle=gr; g.fillRect(0,0,W,hor);
       g.fillStyle=tint(.22); g.beginPath(); g.arc(W*0.76,H*0.18,S*0.09,0,6.283); g.fill();
       g.fillStyle=light(.92); g.beginPath(); g.arc(W*0.76,H*0.18,S*0.05,0,6.283); g.fill();
-      for(let l=0;l<3;l++){ const base=hor-l*S*0.02; const peaks=5+l*3; const step=W/peaks; const amp=S*(0.20-0.05*l);
+      for(let l=0;l<3;l++){ const base=hor-l*S*0.02; const peaks=5+l*3; const step=W/peaks; const amp=PT?S*0.13:S*(0.20-0.05*l);
         g.beginPath(); g.moveTo(0,H); g.lineTo(0,base);
         for(let i=0;i<=peaks;i++){ const px=i*step; g.lineTo(px-step/2, base-amp*0.25*Math.abs(Math.sin(i*1.7+l))); g.lineTo(px, base-amp*(0.45+0.55*Math.abs(Math.sin(i*2.7+l*1.3)))); }
         g.lineTo(W,base); g.lineTo(W,H); g.closePath();
@@ -693,13 +693,13 @@
       }
     } else if(sc==="silk"){
       g.fillStyle="rgba(10,10,12,1)"; g.fillRect(0,0,W,H);
-      for(let b=0;b<7;b++){ g.beginPath(); for(let x=0;x<=W;x+=14){ const y=H*(0.2+0.09*b)+Math.sin(x/160+t*0.5+b*0.9)*S*0.05+Math.sin(x/60-t*0.35+b)*S*0.02; x?g.lineTo(x,y):g.moveTo(x,y); } g.strokeStyle=`rgba(255,255,255,${0.05+0.05*Math.abs(Math.sin(t*0.6+b))})`; g.lineWidth=S*0.016; g.stroke(); g.strokeStyle=tint(.10); g.lineWidth=1.5; g.stroke(); }
+      for(let b=0;b<11;b++){ g.beginPath(); for(let x=0;x<=W+16;x+=12){ const y=H*(0.06+0.082*b)+Math.sin(x/120+t*0.5+b*0.9)*S*0.045+Math.sin(x/45-t*0.35+b)*S*0.018; x?g.lineTo(x,y):g.moveTo(x,y); } g.strokeStyle=`rgba(255,255,255,${0.05+0.05*Math.abs(Math.sin(t*0.6+b))})`; g.lineWidth=S*0.014; g.stroke(); g.strokeStyle=tint(.12); g.lineWidth=1.5; g.stroke(); }
     } else if(sc==="city"){
       g.fillStyle="rgba(8,9,12,1)"; g.fillRect(0,0,W,H);
       const nb=Math.max(7,Math.round(W/95)); const bw2=W/nb;
-      for(let i=0;i<=nb;i++){ const x=i*bw2-bw2*0.5; const bh=H*(0.30+0.38*rnd(i,11,0)); g.fillStyle="rgba(22,27,38,1)"; g.fillRect(x,H-bh,bw2,bh); }
+      for(let i=0;i<=nb;i++){ const x=i*bw2-bw2*0.5; const bh=H*(PT?(0.14+0.24*rnd(i,11,0)):(0.30+0.38*rnd(i,11,0))); g.fillStyle="rgba(22,27,38,1)"; g.fillRect(x,H-bh,bw2,bh); }
       const n=Math.max(6,Math.round(W/110)); const bw=W/n;
-      for(let i=0;i<n;i++){ const bh=H*(0.25+0.35*rnd(i,7,0)); const x=i*bw; const y=H-bh;
+      for(let i=0;i<n;i++){ const bh=H*(PT?(0.10+0.20*rnd(i,7,0)):(0.25+0.35*rnd(i,7,0))); const x=i*bw; const y=H-bh;
         g.fillStyle="rgba(38,45,60,1)"; g.fillRect(x,y,bw,bh);
         g.fillStyle="rgba(8,9,12,1)"; g.fillRect(x+bw-2,y,2,bh);
         g.fillStyle=tint(.22); g.fillRect(x,y,2,bh);
@@ -718,7 +718,7 @@
       g.fillStyle=light(.95); g.beginPath(); g.arc(W*0.7,H*0.2,S*0.05,0,6.283); g.fill();
       for(let i=0;i<8;i++){ const cx=(((i*0.13+t*0.012*(1+i%3))%1.2)-0.1)*W; const cy=H*(0.25+0.09*(i%5)); const r=S*(0.07+(i%4)*0.03); g.fillStyle=`rgba(255,255,255,${0.10+0.05*(i%3)})`; for(let k=0;k<4;k++){ g.beginPath(); g.arc(cx+k*r*0.5,cy+Math.sin(k*2+i)*8,r*(0.7+0.1*(k%2)),0,6.283); g.fill(); } }
     } else if(sc==="retro"){
-      const hor=H*0.55; const sr=Math.max(S*0.16,60);
+      const hor=PT?H*0.80:H*0.55; const sr=Math.max(S*0.16,60);
       let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,"rgba(20,6,40,1)"); gr.addColorStop(1,tint(.35)); g.fillStyle=gr; g.fillRect(0,0,W,hor);
       g.save(); g.beginPath(); g.arc(W/2,hor,sr,Math.PI,0); g.closePath(); g.clip();
       gr=g.createLinearGradient(0,hor-sr,0,hor); gr.addColorStop(0,light(.95)); gr.addColorStop(1,tint(.9)); g.fillStyle=gr; g.fillRect(W/2-sr,hor-sr,sr*2,sr);
@@ -728,7 +728,7 @@
       for(let i=0;i<14;i++){ const p=((i/14)+((t*0.10)%(1/14)))%1; const y=hor+Math.pow(p,2.2)*(H-hor); g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
       for(let i=-10;i<=10;i++){ g.beginPath(); g.moveTo(W/2+i*W*0.02,hor); g.lineTo(W/2+i*W*0.16,H); g.stroke(); }
     } else if(sc==="fire"){
-      g.fillStyle="rgba(8,6,10,1)"; g.fillRect(0,0,W,H); const hor=H*0.66;
+      g.fillStyle="rgba(8,6,10,1)"; g.fillRect(0,0,W,H); const hor=PT?H*0.88:H*0.66;
       for(let i=0;i<40;i++){ const x=(i*97)%W, y=(i*61)%(hor*0.8); g.fillStyle=`rgba(255,255,255,${0.2+0.3*Math.abs(Math.sin(t+i))})`; g.fillRect(x,y,1.5,1.5); }
       const trees=Math.max(6,Math.round(W/90)); g.fillStyle="rgba(14,18,16,1)";
       for(let i=0;i<trees;i++){ const x=(i+0.5)*W/trees; const th=H*(0.16+0.06*(i%3)); g.beginPath(); g.moveTo(x-W*0.03,hor); g.lineTo(x,hor-th); g.lineTo(x+W*0.03,hor); g.closePath(); g.fill(); }
