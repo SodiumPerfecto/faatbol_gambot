@@ -382,7 +382,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "19";
+  const BUILD = "20";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -735,21 +735,28 @@
       let gr=g.createRadialGradient(W/2,H/2,0,W/2,H/2,S*0.8); gr.addColorStop(0,tint(.20)); gr.addColorStop(1,tint(.04)); g.fillStyle=gr; g.fillRect(0,0,W,H);
       const cols=PT?3:5, rows=PT?5:3;
       const cw=W/cols, ch=H/rows;
-      const R=Math.min(cw,ch)*0.38;
+      const JX=[.18,-.22,.10,-.14,.24,-.06,.16,-.20,.06,-.16,.22,-.10,.14,-.24,.08];
+      const JY=[-.26,.18,-.10,.28,-.18,.10,-.28,.14,-.06,.24,-.14,.26,-.20,.08,-.24];
+      const SZ=[1.15,.80,1.00,1.25,.72,1.05,.88,1.20,.78,1.10,.92,1.28,.84,1.02,.75];
+      const WF=[.62,.50,.70,.55,.66,.48,.60,.52,.68,.58,.64,.50,.72,.56,.62];
+      const SP=[.22,.30,.18,.26,.34,.20,.28,.16,.32,.24,.19,.27,.21,.31,.23];
+      const PH=[0,1.3,2.6,.7,3.9,1.9,4.6,2.2,5.3,.4,3.1,1.1,4.2,2.9,5.8];
+      const R=Math.min(cw,ch)*0.42;
       const pts=[];
-      for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){ pts.push({ cx:(gx+0.5+(gy%2)*0.5)*cw, cy:(gy+0.5)*ch, i:gy*cols+gx }); }
-      for(const p of pts){
-        const halo=g.createRadialGradient(p.cx,p.cy,0,p.cx,p.cy,R*2.2); halo.addColorStop(0,tint(.12)); halo.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=halo; g.fillRect(p.cx-R*2.2,p.cy-R*2.2,R*4.4,R*4.4);
+      for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
+        const k=(gy*cols+gx)%15;
+        pts.push({ cx:(gx+0.5+JX[k])*cw + Math.sin(t*0.30+PH[k])*S*0.004,
+                   cy:(gy+0.5+JY[k])*ch + Math.cos(t*0.26+PH[k])*S*0.004,
+                   d:R*SZ[k], wf:WF[k], sp:SP[k], ph:PH[k], r:0 });
       }
+      for(const p of pts){ let md=1e9; for(const q of pts){ if(q===p)continue; const d=Math.hypot(p.cx-q.cx,p.cy-q.cy); if(d<md)md=d; } p.r=Math.min(p.d, md*0.48); }
+      for(const p of pts){ const halo=g.createRadialGradient(p.cx,p.cy,0,p.cx,p.cy,p.r*2.0); halo.addColorStop(0,tint(.10)); halo.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=halo; g.fillRect(p.cx-p.r*2,p.cy-p.r*2,p.r*4,p.r*4); }
       for(const p of pts){
-        const i=p.i, s=R;
-        const wf=0.55+0.10*((i*7)%4)/3;
-        const rot=t*(0.18+0.06*(i%3))+i*0.9;
-        const pulse=0.5+0.5*Math.sin(t*0.8+i*1.7);
+        const s=p.r, rot=t*p.sp+p.ph, pulse=0.5+0.5*Math.sin(t*0.8+p.ph);
         g.save(); g.translate(p.cx,p.cy); g.rotate(rot);
-        g.beginPath(); g.moveTo(0,-s); g.lineTo(s*wf,0); g.lineTo(0,s); g.lineTo(-s*wf,0); g.closePath();
+        g.beginPath(); g.moveTo(0,-s); g.lineTo(s*p.wf,0); g.lineTo(0,s); g.lineTo(-s*p.wf,0); g.closePath();
         g.fillStyle=tint(.24+.28*pulse); g.fill(); g.strokeStyle=light(.38+.24*pulse); g.lineWidth=1.4; g.stroke();
-        g.beginPath(); g.moveTo(0,-s); g.lineTo(0,s); g.moveTo(-s*wf,0); g.lineTo(s*wf,0); g.strokeStyle=tint(.30); g.lineWidth=1; g.stroke();
+        g.beginPath(); g.moveTo(0,-s); g.lineTo(0,s); g.moveTo(-s*p.wf,0); g.lineTo(s*p.wf,0); g.strokeStyle=tint(.30); g.lineWidth=1; g.stroke();
         g.restore();
       }
     } else if(sc==="silk"){
