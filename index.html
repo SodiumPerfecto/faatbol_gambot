@@ -382,7 +382,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "13";
+  const BUILD = "15";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -835,7 +835,9 @@
   ];
   let fontId="sys"; try{ fontId=localStorage.getItem("songflow_font")||"sys"; }catch{}
   function loadFont(href){ if(!href||document.querySelector('link[data-sf-font="'+href+'"]'))return; const l=document.createElement("link"); l.rel="stylesheet"; l.href=href; l.setAttribute("data-sf-font",href); document.head.appendChild(l); }
-  function applyFont(){ const f=FONTS.find(x=>x.id===fontId)||FONTS[0]; loadFont(f.href); document.documentElement.style.setProperty("--font",f.stack); }
+  function relayoutLyrics(){ snap=true; layoutLyrics(); requestAnimationFrame(()=>{ snap=true; layoutLyrics(); }); }
+  function applyFont(){ const f=FONTS.find(x=>x.id===fontId)||FONTS[0]; loadFont(f.href); document.documentElement.style.setProperty("--font",f.stack); relayoutLyrics(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayoutLyrics); }
+  if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",relayoutLyrics);
   function openFont(){ openSheet('<div class="sheet-title">Шрифт</div>'+FONTS.map(f=>'<button class="sheet-item" data-f="'+f.id+'">'+f.name+(f.id===fontId?' · выбран':'')+'</button>').join('')+'<button class="sheet-item" id="fBack">Назад</button>');
     FONTS.forEach(f=>loadFont(f.href));
     sheetCard.querySelectorAll("[data-f]").forEach(b=>{ const f=FONTS.find(x=>x.id===b.dataset.f); if(f)b.style.fontFamily=f.stack; b.onclick=()=>{ fontId=b.dataset.f; try{localStorage.setItem("songflow_font",fontId);}catch{} applyFont(); openFont(); toast("Шрифт: "+(FONTS.find(x=>x.id===fontId)||{}).name); }; });
@@ -844,7 +846,7 @@
 
   buildLines("",false);favSync();loadPopular();
   if(theme.mode==="custom")applyAccent(theme.h,theme.s,theme.l);
-  if(document.fonts?.ready)document.fonts.ready.then(layoutLyrics);
+  if(document.fonts?.ready)document.fonts.ready.then(relayoutLyrics);
   requestAnimationFrame(tick);
 </script>
 </body>
