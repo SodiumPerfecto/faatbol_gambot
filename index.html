@@ -116,7 +116,6 @@
   .sheet-btn { flex:1; border:none; cursor:pointer; padding:13px; border-radius:12px; font-size:14px; font-weight:700; }
   .sheet-btn.primary { background:var(--accent); color:#fff; } .sheet-btn.ghost { background:rgba(255,255,255,.1); color:#fff; }
   .sheet-item.danger { color:#ff6b6b; }
-  .sheet-title, .sheet-item, .sheet-sec, .sheet-sec em, .color-row, .speed-btn, .anim-top b, .anim-tile b, .anim-tile span, .bg-name, .bg-sub, .sheet-btn, .sheet-input { font-family:"SF Pro Display","Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
   .hue-wheel { position:relative; width:220px; height:220px; border-radius:50%; background:radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor:crosshair; touch-action:none; flex:none; }
   .hw-dot { position:absolute; width:18px; height:18px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 6px rgba(0,0,0,.5); transform:translate(-50%,-50%); pointer-events:none; }
   .cw-row { display:flex; align-items:center; gap:12px; width:100%; }
@@ -231,7 +230,7 @@
   .switch::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .25s cubic-bezier(.34,1.56,.64,1); box-shadow:0 2px 6px rgba(0,0,0,.4); }
   .switch.on { background:var(--accent); }
   .switch.on::after { left:25px; }
-  .anim-preview { display:flex; justify-content:center; align-items:center; gap:2px; padding:2px 0 10px; font-size:30px; font-weight:800; color:#fff; height:48px; min-height:48px; overflow:hidden; letter-spacing:.02em; }
+  .anim-preview { display:flex; justify-content:center; align-items:center; gap:2px; padding:6px 0; font-size:30px; font-weight:800; color:#fff; height:52px; min-height:52px; overflow:hidden; letter-spacing:.02em; }
   .pv-ch { display:inline-block; transform-origin:50% 50%; animation:pvHop 1.3s ease-in-out infinite; }
   @keyframes pvHop { 0%,55%,100%{transform:none;} 25%{transform:translateY(-.18em);} }
   @keyframes pvWave { 0%,100%{transform:translateY(.06em);} 50%{transform:translateY(-.14em);} }
@@ -275,6 +274,62 @@
   .stage.portrait .tab { flex:1; justify-content:center; font-size:12px; padding:12px 6px; gap:6px; }
   .stage.portrait .tab svg { width:18px; height:18px; }
   .stage.portrait .sheet-card { left:12px; right:12px; top:auto; bottom:80px; transform:none; width:auto; }
+  /* масштаб гарнитуры: широкие шрифты автоматически мельче, чтобы всё влезало везде */
+  .sheet-title{font-size:calc(18px*var(--fsc,1));}
+  .sheet-item{font-size:calc(15px*var(--fsc,1));}
+  .sheet-btn{font-size:calc(14px*var(--fsc,1));}
+  .sheet-input{font-size:calc(15px*var(--fsc,1));}
+  .color-row{font-size:calc(15px*var(--fsc,1));}
+  .speed-btn{font-size:calc(14px*var(--fsc,1));}
+  .anim-top b{font-size:calc(15px*var(--fsc,1));}
+  .anim-preview{font-size:calc(30px*var(--fsc,1));}
+  .anim-tile b{font-size:calc(14px*var(--fsc,1));}
+  .anim-tile span{font-size:calc(11px*var(--fsc,1));}
+  .font-tile .ft-name{font-size:calc(15px*var(--fsc,1));}
+  .bg-name{font-size:calc(13px*var(--fsc,1));}
+  .bg-sub{font-size:calc(11px*var(--fsc,1));}
+  .sheet-sec{font-size:calc(15px*var(--fsc,1));}
+  .w-head{font-size:calc(15px*var(--fsc,1));}
+  .w-head em{font-size:calc(13px*var(--fsc,1));}
+  .w-big{font-size:calc(37px*var(--fsc,1));}
+  .w-big small{font-size:calc(17px*var(--fsc,1));}
+  .w-sub{font-size:calc(13px*var(--fsc,1));}
+  .w-cap{font-size:calc(12px*var(--fsc,1));}
+  .pill{font-size:calc(13px*var(--fsc,1));}
+  #ringPct{font-size:calc(21px*var(--fsc,1));}
+  #title{font-size:calc(26px*var(--fsc,1));}
+  #artist{font-size:calc(17px*var(--fsc,1));}
+  .p-row{font-size:calc(12px*var(--fsc,1));}
+  .tab{font-size:calc(11px*var(--fsc,1));}
+  .page-title{font-size:calc(34px*var(--fsc,1));}
+  .kicker{font-size:calc(11px*var(--fsc,1));}
+  .sec-head h2{font-size:calc(22px*var(--fsc,1));}
+  .likes-title{font-size:calc(22px*var(--fsc,1));}
+  .likes-count{font-size:calc(13px*var(--fsc,1));}
+  .pl-name{font-size:calc(16px*var(--fsc,1));}
+  .pl-count{font-size:calc(12px*var(--fsc,1));}
+  .user-name{font-size:calc(24px*var(--fsc,1));}
+  .user-handle{font-size:calc(14px*var(--fsc,1));}
+  .info-label{font-size:calc(15px*var(--fsc,1));}
+  .info-value{font-size:calc(16px*var(--fsc,1));}
+  .banner-txt{font-size:calc(15px*var(--fsc,1));}
+  .banner-txt b{font-size:calc(18px*var(--fsc,1));}
+  .s-t{font-size:calc(15px*var(--fsc,1));}
+  .s-a{font-size:calc(12px*var(--fsc,1));}
+  .isl-t{font-size:calc(14px*var(--fsc,1));}
+  .isl-a{font-size:calc(11px*var(--fsc,1));}
+  .toast{font-size:calc(13px*var(--fsc,1));}
+  .lyr-head{font-size:calc(13px*var(--fsc,1));}
+  .hero-pill{font-size:calc(11px*var(--fsc,1));}
+  .hero-title{font-size:calc(44px*var(--fsc,1));}
+  .hero-sub{font-size:calc(15px*var(--fsc,1));}
+  .hero-cta{font-size:calc(16px*var(--fsc,1));}
+  .chip{font-size:calc(13px*var(--fsc,1));}
+  .home-search input{font-size:calc(16px*var(--fsc,1));}
+  #lyrics{--fs:calc(40px*var(--fsc,1));}
+  .stage.portrait #lyrics{--fs:calc(32px*var(--fsc,1));}
+  .stage.portrait .tab{font-size:calc(12px*var(--fsc,1));}
+  .stage.portrait .hero-title{font-size:calc(34px*var(--fsc,1));}
 </style>
 </head>
 <body>
@@ -412,7 +467,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "28";
+  const BUILD = "29";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -982,7 +1037,7 @@
       for(let i=0;i<12;i++){ const x=rnd(i,10,0)*W,y=rnd(i,11,0)*H; const a=.2+.6*Math.abs(Math.sin(t*1.3+i*2)); const len=S*(0.005+0.004*rnd(i,12,0));
         g.strokeStyle=light(a); g.lineWidth=1; g.beginPath(); g.moveTo(x-len,y); g.lineTo(x+len,y); g.moveTo(x,y-len); g.lineTo(x,y+len); g.stroke();
         g.fillStyle=light(a); g.fillRect(x-0.7,y-0.7,1.4,1.4); }
-      const px=W*0.74, py=PT?H*0.72:H*0.60, pr=S*(PT?0.14:0.16);
+      const px=W*(PT?0.60:0.70), py=PT?H*0.80:H*0.64, pr=S*(PT?0.13:0.16);
       g.save(); g.translate(px,py); g.rotate(-0.35);
       const rings=[[1.55,.28],[1.80,.20],[2.05,.14]];
       for(const r of rings){ g.strokeStyle=light(r[1]); g.lineWidth=S*0.006; g.beginPath(); g.ellipse(0,0,pr*r[0],pr*r[0]*0.32,0,Math.PI,Math.PI*2); g.stroke(); }
@@ -998,9 +1053,10 @@
       g.restore();
       for(let u=0;u<3;u++){
         const f1=0.11+0.05*rnd(u,31,0), f2=0.07+0.04*rnd(u,32,0), p1=rnd(u,33,0)*6.28, p2=rnd(u,34,0)*6.28;
-        const ux=W*(0.5+0.42*Math.sin(t*f1+p1)*Math.cos(t*f2+p2));
-        const uy=H*(0.45+0.36*Math.sin(t*f2*1.3+p2)*Math.cos(t*f1*0.8+p1));
         const us=S*(0.028+0.012*rnd(u,35,0));
+        const bcx=PT?W*0.32:W*0.38, bcy=PT?H*0.74:H*0.66;
+        const ux=Math.max(us*2,Math.min(W-us*2, bcx+W*(PT?0.30:0.40)*Math.sin(t*f1+p1)*Math.cos(t*f2+p2)));
+        const uy=Math.max(us*2,Math.min(H-us*2, bcy+H*(PT?0.16:0.24)*Math.sin(t*f2*1.3+p2)*Math.cos(t*f1*0.8+p1)));
         const tilt=Math.sin(t*f1+p1)*0.25;
         g.save(); g.translate(ux,uy); g.rotate(tilt);
         const bg=g.createLinearGradient(0,-us*0.4,0,us*0.4); bg.addColorStop(0,light(.55)); bg.addColorStop(1,tint(.25));
@@ -1065,31 +1121,31 @@
   }
 
   const FONTS=[
-    {id:"sys",name:"Фирменный",stack:'"SF Pro Display","Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',href:""},
-    {id:"round",name:"Округлый",stack:'"Nunito",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap"},
-    {id:"serif",name:"Засечки",stack:'"Playfair Display",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap"},
-    {id:"mono",name:"Моно",stack:'"JetBrains Mono",Consolas,monospace',href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap"},
-    {id:"unbounded",name:"Футура",stack:'"Unbounded",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap"},
-    {id:"caveat",name:"Рукописный",stack:'"Caveat",cursive',href:"https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap"},
-    {id:"oswald",name:"Узкий",stack:'"Oswald",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap"},
-    {id:"rubik",name:"Геометрия",stack:'"Rubik",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap"},
-    {id:"manrope",name:"Современный",stack:'"Manrope",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap"},
-    {id:"russo",name:"Дерзкий",stack:'"Russo One",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Russo+One&display=swap"},
-    {id:"montserrat",name:"Городской",stack:'"Montserrat",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap"},
-    {id:"comfortaa",name:"Пузыри",stack:'"Comfortaa",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&display=swap"},
-    {id:"lobster",name:"Вывеска",stack:'"Lobster",cursive',href:"https://fonts.googleapis.com/css2?family=Lobster&display=swap"},
-    {id:"pixel",name:"Пиксель",stack:'"Press Start 2P",monospace',href:"https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"},
-    {id:"exo",name:"Техно",stack:'"Exo 2",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&display=swap"},
-    {id:"philosopher",name:"Философ",stack:'"Philosopher",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&display=swap"},
-    {id:"alegreya",name:"Книжный",stack:'"Alegreya",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&display=swap"},
-    {id:"badscript",name:"Тетрадный",stack:'"Bad Script",cursive',href:"https://fonts.googleapis.com/css2?family=Bad+Script&display=swap"},
-    {id:"ruslan",name:"Славянский",stack:'"Ruslan Display",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Ruslan+Display&display=swap"},
-    {id:"yeseva",name:"Афиша",stack:'"Yeseva One",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Yeseva+One&display=swap"}
+    {id:"sys",name:"Фирменный",sc:1,stack:'"SF Pro Display","Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',href:""},
+    {id:"round",name:"Округлый",sc:.95,stack:'"Nunito",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap"},
+    {id:"serif",name:"Засечки",sc:.95,stack:'"Playfair Display",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap"},
+    {id:"mono",name:"Моно",sc:.82,stack:'"JetBrains Mono",Consolas,monospace',href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap"},
+    {id:"unbounded",name:"Футура",sc:.78,stack:'"Unbounded",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap"},
+    {id:"caveat",name:"Рукописный",sc:.95,stack:'"Caveat",cursive',href:"https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap"},
+    {id:"oswald",name:"Узкий",sc:.90,stack:'"Oswald",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap"},
+    {id:"rubik",name:"Геометрия",sc:.92,stack:'"Rubik",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap"},
+    {id:"manrope",name:"Современный",sc:.95,stack:'"Manrope",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap"},
+    {id:"russo",name:"Дерзкий",sc:.85,stack:'"Russo One",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Russo+One&display=swap"},
+    {id:"montserrat",name:"Городской",sc:.92,stack:'"Montserrat",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap"},
+    {id:"comfortaa",name:"Пузыри",sc:.88,stack:'"Comfortaa",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&display=swap"},
+    {id:"lobster",name:"Вывеска",sc:.90,stack:'"Lobster",cursive',href:"https://fonts.googleapis.com/css2?family=Lobster&display=swap"},
+    {id:"pixel",name:"Пиксель",sc:.62,stack:'"Press Start 2P",monospace',href:"https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"},
+    {id:"exo",name:"Техно",sc:.92,stack:'"Exo 2",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&display=swap"},
+    {id:"philosopher",name:"Философ",sc:.95,stack:'"Philosopher",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&display=swap"},
+    {id:"alegreya",name:"Книжный",sc:.95,stack:'"Alegreya",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&display=swap"},
+    {id:"badscript",name:"Тетрадный",sc:.95,stack:'"Bad Script",cursive',href:"https://fonts.googleapis.com/css2?family=Bad+Script&display=swap"},
+    {id:"ruslan",name:"Славянский",sc:.75,stack:'"Ruslan Display",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Ruslan+Display&display=swap"},
+    {id:"yeseva",name:"Афиша",sc:.85,stack:'"Yeseva One",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Yeseva+One&display=swap"}
   ];
   let fontId="sys"; try{ fontId=localStorage.getItem("songflow_font")||"sys"; }catch{}
   function loadFont(href){ if(!href||document.querySelector('link[data-sf-font="'+href+'"]'))return; const l=document.createElement("link"); l.rel="stylesheet"; l.href=href; l.setAttribute("data-sf-font",href); document.head.appendChild(l); }
   function relayoutLyrics(){ snap=true; layoutLyrics(); requestAnimationFrame(()=>{ snap=true; layoutLyrics(); }); }
-  function applyFont(){ const f=FONTS.find(x=>x.id===fontId)||FONTS[0]; loadFont(f.href); document.documentElement.style.setProperty("--font",f.stack); relayoutLyrics(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayoutLyrics); }
+  function applyFont(){ const f=FONTS.find(x=>x.id===fontId)||FONTS[0]; loadFont(f.href); document.documentElement.style.setProperty("--font",f.stack); document.documentElement.style.setProperty("--fsc",String(f.sc||1)); relayoutLyrics(); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayoutLyrics); }
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",relayoutLyrics);
   function openFont(){ openSheet('<div class="sheet-title">Шрифт</div><div class="font-grid">'+FONTS.map(f=>'<button class="font-tile'+(f.id===fontId?' on':'')+'" data-f="'+f.id+'"><span class="ft-name">'+f.name+'</span>'+(f.id===fontId?'<span class="ft-check">✓</span>':'')+'</button>').join('')+'</div><button class="sheet-item" id="fBack">Назад</button>');
     FONTS.forEach(f=>loadFont(f.href));
