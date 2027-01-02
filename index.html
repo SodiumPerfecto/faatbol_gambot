@@ -221,6 +221,20 @@
   .speed-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
   .speed-btn { border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#fff; padding:12px 0; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; }
   .speed-btn.on { background:var(--accent); border-color:var(--accent); }
+  .anim-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.06); }
+  .anim-top b { font-size:15px; font-weight:700; }
+  .switch { width:52px; height:30px; border-radius:999px; border:none; cursor:pointer; background:rgba(255,255,255,.18); position:relative; transition:background .25s; flex:none; padding:0; }
+  .switch::after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:left .25s cubic-bezier(.34,1.56,.64,1); box-shadow:0 2px 6px rgba(0,0,0,.4); }
+  .switch.on { background:var(--accent); }
+  .switch.on::after { left:25px; }
+  .anim-preview { display:flex; justify-content:center; gap:2px; padding:12px 0 4px; font-size:30px; font-weight:800; color:#fff; min-height:50px; letter-spacing:.02em; }
+  .pv-ch { display:inline-block; transform-origin:50% 100%; animation:pvHop 1.3s ease-in-out infinite; }
+  @keyframes pvHop { 0%,55%,100%{transform:none;} 25%{transform:translateY(-.22em) scale(1.1);} }
+  @keyframes pvWave { 0%,100%{transform:translateY(.06em);} 50%{transform:translateY(-.14em);} }
+  @keyframes pvPulse { 0%,60%,100%{transform:scale(1);} 30%{transform:scale(1.28);} }
+  @keyframes pvTilt { 0%,100%{transform:rotate(0deg);} 25%{transform:rotate(-10deg);} 65%{transform:rotate(8deg);} }
+  @keyframes pvFlip { 0%,60%,100%{transform:perspective(300px) rotateX(0deg);} 30%{transform:perspective(300px) rotateX(180deg);} }
+  .anim-desc { margin-left:auto; font-size:11px; font-weight:500; color:rgba(255,255,255,.45); }
   .stage.portrait #screenPlayer.on { display:flex; flex-direction:column; align-items:center; gap:14px; padding:58px 0 84px; }
   .stage.portrait .left { position:static; } .stage.portrait .right { position:static; width:467px; flex:1; min-height:0; display:flex; flex-direction:column; }
   .stage.portrait .lyr-head { position:static; flex:none; margin-bottom:6px; }
@@ -382,7 +396,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "23";
+  const BUILD = "24";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -519,7 +533,7 @@
   $("sheetBack").onclick=closeSheet;
   function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
   let toastTimer=0;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);}
-  function openMenu(){openSheet('<div class="sheet-title">Трек</div><button class="sheet-item" id="miAdd"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Добавить в плейлист…</button><button class="sheet-item" id="miSpeed"><svg viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9h2a7 7 0 0 1 14 0h2a9 9 0 0 0-9-9zm1 5l-1.4-1.4L10.2 11A2 2 0 1 0 12 13z"/></svg><span id="miSpeedLbl">Скорость · 1×</span></button><button class="sheet-item" id="miColor"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.5A4.5 4.5 0 0 0 22 10c0-3.9-4.5-7-10-7zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Фон и цвет</button><button class="sheet-item" id="miFont"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-5.5v13h-3V7H5z"/></svg>Шрифт</button><button class="sheet-item" id="miClose">Закрыть</button>');$("miAdd").onclick=openPicker;$("miSpeed").onclick=openSpeed;$("miColor").onclick=openTheme;$("miFont").onclick=openFont;$("miClose").onclick=closeSheet;$("miSpeedLbl").textContent="Скорость · "+fmtRate(rate);}
+    function openMenu(){openSheet('<div class="sheet-title">Трек</div><button class="sheet-item" id="miAdd"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Добавить в плейлист…</button><button class="sheet-item" id="miSpeed"><svg viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9h2a7 7 0 0 1 14 0h2a9 9 0 0 0-9-9zm1 5l-1.4-1.4L10.2 11A2 2 0 1 0 12 13z"/></svg><span id="miSpeedLbl">Скорость · 1×</span></button><button class="sheet-item" id="miColor"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.5A4.5 4.5 0 0 0 22 10c0-3.9-4.5-7-10-7zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Фон и цвет</button><button class="sheet-item" id="miFont"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-5.5v13h-3V7H5z"/></svg>Шрифт</button><button class="sheet-item" id="miAnim"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Анимация букв</button><button class="sheet-item" id="miClose">Закрыть</button>');$("miAdd").onclick=openPicker;$("miSpeed").onclick=openSpeed;$("miColor").onclick=openTheme;$("miFont").onclick=openFont;$("miAnim").onclick=openAnim;$("miClose").onclick=closeSheet;$("miSpeedLbl").textContent="Скорость · "+fmtRate(rate);}
   let pendingColor={h:210,s:.7,l:.55};
   function openColor(){
     openSheet('<div class="sheet-title">Выбрать цвет</div><div class="hue-wheel" id="hueWheel"><div class="hw-dot" id="hwDot"></div></div><div class="cw-row"><div class="cw-prev" id="cwPrev"></div><div class="sheet-actions"><button class="sheet-btn ghost" id="cwCancel">Отмена</button><button class="sheet-btn primary" id="cwApply">Применить</button></div></div>');
@@ -532,6 +546,27 @@
     place();
     $("cwCancel").onclick=openTheme;
     $("cwApply").onclick=()=>{theme={mode:"custom",h:pendingColor.h,s:pendingColor.s,l:pendingColor.l};saveTheme();applyAccent(theme.h,theme.s,theme.l);openTheme();toast("Кастомный цвет применён");};
+  }
+    let letterAnim={on:true,mode:"hop"}; try{ letterAnim=Object.assign(letterAnim,JSON.parse(localStorage.getItem("songflow_anim")||"{}")); }catch{}
+  const saveAnim=()=>{ try{ localStorage.setItem("songflow_anim",JSON.stringify(letterAnim)); }catch{} };
+  const ANIMS=[
+    {id:"hop",name:"Прыжок",desc:"волна вверх-вниз",pv:"pvHop"},
+    {id:"wave",name:"Волна",desc:"плавное покачивание",pv:"pvWave"},
+    {id:"pulse",name:"Пульс",desc:"увеличение в такт",pv:"pvPulse"},
+    {id:"tilt",name:"Качели",desc:"лёгкий наклон",pv:"pvTilt"},
+    {id:"flip",name:"Переворот",desc:"сальто буквы",pv:"pvFlip"}
+  ];
+  function openAnim(){
+    const cur=ANIMS.find(a=>a.id===letterAnim.mode)||ANIMS[0];
+    let html='<div class="sheet-title">Анимация букв</div>';
+    html+='<div class="anim-top"><b>'+(letterAnim.on?"Анимация включена":"Анимация выключена")+'</b><button class="switch'+(letterAnim.on?" on":"")+'" id="anSwitch"></button></div>';
+    html+='<div class="anim-preview">'+("money".split("").map((ch,i)=>'<span class="pv-ch" style="animation-delay:'+(i*0.1).toFixed(2)+'s;animation-name:'+(letterAnim.on?cur.pv:"none")+'">'+ch+'</span>').join(""))+'</div>';
+    ANIMS.forEach(a=>{ html+='<button class="sheet-item" data-an="'+a.id+'">'+a.name+(letterAnim.mode===a.id?" · выбрано":"")+'<span class="anim-desc">'+a.desc+'</span></button>'; });
+    html+='<button class="sheet-item" id="anBack">Назад</button>';
+    openSheet(html);
+    $("anSwitch").onclick=()=>{ letterAnim.on=!letterAnim.on; saveAnim(); openAnim(); toast(letterAnim.on?"Анимация включена":"Анимация выключена"); };
+    sheetCard.querySelectorAll("[data-an]").forEach(b=>{ b.onclick=()=>{ letterAnim.mode=b.dataset.an; letterAnim.on=true; saveAnim(); openAnim(); toast("Анимация: "+(ANIMS.find(a=>a.id===letterAnim.mode)||{}).name); }; });
+    $("anBack").onclick=openMenu;
   }
   function openDelete(pl){openSheet('<div class="sheet-title">'+esc(pl.name)+'</div><button class="sheet-item danger" id="dlYes">Удалить плейлист</button><button class="sheet-item" id="dlNo">Отмена</button>');
     $("dlNo").onclick=closeSheet;
@@ -622,13 +657,21 @@
   function paint(c,f,glow){if(c.f===f&&c.g===glow)return;c.f=f;c.g=glow;const a=(GRAY+(1-GRAY)*f).toFixed(3);let col,sh="none";if(c.accent){col=`rgba(${Math.round(255+(ACCENT.r-255)*f)},${Math.round(255+(ACCENT.g-255)*f)},${Math.round(255+(ACCENT.b-255)*f)},${a})`;if(glow&&f>.05)sh=`0 0 ${(16*f).toFixed(1)}px rgba(${ACCENT.r},${ACCENT.g},${ACCENT.b},${(.65*f).toFixed(2)})`;}else{col=`rgba(255,255,255,${a})`;if(glow&&f>.05)sh=`0 0 ${(14*f).toFixed(1)}px rgba(255,255,255,${(.45*f).toFixed(2)})`;}c.el.style.color=col;c.el.style.textShadow=sh;}
   function setLineState(i,st){const o=L[i];if(o.state===st)return;o.state=st;if(st==="active")return;const f=st==="past"?1:0;for(const c of o.chars){paint(c,f,false);c.done=(st==="past");if(c.hop>=0||c.el.style.transform){c.hop=-1;c.el.style.transform="";}}}
   const lineEnd=i=>{const start=lines[i].time;const nxt=i+1<lines.length?lines[i+1].time:(REHEARSAL?start+4:(total()||start+4));return Math.min(nxt-.08,start+Math.max(1.4,L[i].total*.2));};
-  function updateActive(t){const o=L[active],start=lines[active].time,end=lineEnd(active);const p=clamp((t-start)/Math.max(.1,end-start),0,1);const pos=p*(o.total+SOFT);const nowMs=performance.now();
+    function updateActive(t){const o=L[active],start=lines[active].time,end=lineEnd(active);const p=clamp((t-start)/Math.max(.1,end-start),0,1);const pos=p*(o.total+SOFT);const nowMs=performance.now();
+    const on=letterAnim.on, mode=letterAnim.mode;
     for(const c of o.chars){const f=clamp((pos-c.a)/(1+SOFT),0,1);paint(c,Math.round(f*20)/20,true);
+      if(!on){ if(c.hop>=0||c.el.style.transform){c.hop=-1;c.el.style.transform="";} c.done=f>0.04; continue; }
+      if(mode==="wave"){ const amp=0.05*(0.35+0.65*f); c.el.style.transform="translateY("+(Math.sin(nowMs/260-c.a*0.9)*amp).toFixed(3)+"em)"; c.done=f>0.04; c.hop=-1; continue; }
       if(f<=0.01){if(c.done||c.hop>=0){c.done=false;c.hop=-1;c.el.style.transform="";}}
       else if(f>0.04&&!c.done){c.done=true;c.hop=nowMs;}
-      if(c.hop>=0){const hp=(nowMs-c.hop)/340;
+      if(c.hop>=0){const dur=mode==="hop"?320:mode==="pulse"?260:420; const hp=(nowMs-c.hop)/dur;
         if(hp>=1){c.hop=-1;c.el.style.transform="";}
-        else{const arc=Math.sin(Math.PI*hp);c.el.style.transform="translateY("+(-arc*0.24).toFixed(3)+"em) scale("+(1+arc*0.14).toFixed(3)+")";}}
+        else{const arc=Math.sin(Math.PI*hp);
+          if(mode==="hop")c.el.style.transform="translateY("+(-arc*0.15).toFixed(3)+"em) scale("+(1+arc*0.08).toFixed(3)+")";
+          else if(mode==="pulse")c.el.style.transform="scale("+(1+arc*0.22).toFixed(3)+")";
+          else if(mode==="tilt")c.el.style.transform="rotate("+(Math.sin(hp*Math.PI*2)*10*(1-hp)).toFixed(2)+"deg)";
+          else c.el.style.transform="perspective(300px) rotateX("+(arc*180).toFixed(1)+"deg)";
+        }}
     }}
   const OPA_FUT=[1,.95,.7,.45,.25,.12],OPA_PAST=[1,.5,.28,.16,.08,.05],BLUR=[0,.7,1.7,3.1,4.4,5.5];
   function refreshFocus(a){L.forEach((o,i)=>{const d=Math.abs(i-a),k=Math.min(d,5),sc=d===0?1:.94;o.el.style.setProperty("--s",sc);o.el.style.setProperty("--a",d===0?1:(i<a?OPA_PAST[k]:OPA_FUT[k]));o.el.style.setProperty("--b",BLUR[k]+"px");if(baseH[i])o.el.style.height=baseH[i]*sc+"px";});}
@@ -717,9 +760,24 @@
       if(stP<0.10){ const sx=(0.15+0.7*rnd(cyc,7,1))*W, sy=hor*(0.10+0.35*rnd(cyc,8,2)); const pp=stP/0.10, len=S*0.16; const hx=sx+pp*W*0.22, hy=sy+pp*hor*0.12; const tail=g.createLinearGradient(hx-len,hy-len*0.5,hx,hy); tail.addColorStop(0,"rgba(255,255,255,0)"); tail.addColorStop(1,"rgba(255,255,255,"+(0.5*(1-pp)).toFixed(3)+")"); g.strokeStyle=tail; g.lineWidth=1.6; g.beginPath(); g.moveTo(hx-len,hy-len*0.5); g.lineTo(hx,hy); g.stroke(); }
       g.beginPath(); g.moveTo(0,H); const dpk=4; for(let i=0;i<=dpk;i++){ const px=i*W/dpk; g.lineTo(px-W/(dpk*2), hor-S*0.10*rnd(i,3,0)-S*0.06); g.lineTo(px, hor-S*(0.16+0.14*rnd(i,4,0))); } g.lineTo(W,hor); g.lineTo(W,H); g.closePath(); g.fillStyle=dark(0.30,0.85); g.fill();
       const sunX=W*0.72, sunY=hor-S*(PT?0.20:0.18)+Math.sin(t*0.25)*S*0.015, sunR=S*(PT?0.085:0.10);
+      const srot=t*0.12;
+      g.save(); g.translate(sunX,sunY);
+      g.save(); g.rotate(srot);
+      for(let k=0;k<12;k++){ g.save(); g.rotate(k*Math.PI/6);
+        const len=sunR*(1.35+0.45*(k%2))+Math.sin(t*1.2+k*1.7)*sunR*0.10;
+        const rg=g.createLinearGradient(sunR*0.85,0,sunR*0.85+len,0); rg.addColorStop(0,light(.20)); rg.addColorStop(1,"rgba(255,255,255,0)");
+        g.fillStyle=rg; g.beginPath(); g.moveTo(sunR*0.85,-sunR*0.09); g.lineTo(sunR*0.85+len,0); g.lineTo(sunR*0.85,sunR*0.09); g.closePath(); g.fill(); g.restore(); }
+      g.restore();
+      g.save(); g.rotate(-srot*0.6);
+      for(let k=0;k<12;k++){ g.save(); g.rotate(k*Math.PI/6+Math.PI/12);
+        const len=sunR*(0.8+0.25*((k+1)%2))+Math.cos(t*0.9+k)*sunR*0.08;
+        const rg=g.createLinearGradient(sunR*0.9,0,sunR*0.9+len,0); rg.addColorStop(0,tint(.16)); rg.addColorStop(1,"rgba(0,0,0,0)");
+        g.fillStyle=rg; g.beginPath(); g.moveTo(sunR*0.9,-sunR*0.05); g.lineTo(sunR*0.9+len,0); g.lineTo(sunR*0.9,sunR*0.05); g.closePath(); g.fill(); g.restore(); }
+      g.restore();
+      g.restore();
       gr=g.createRadialGradient(sunX,sunY,0,sunX,sunY,sunR*3.2); gr.addColorStop(0,light(.28)); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle=gr; g.fillRect(sunX-sunR*3.2,sunY-sunR*3.2,sunR*6.4,sunR*6.4);
       gr=g.createRadialGradient(sunX-sunR*0.3,sunY-sunR*0.3,sunR*0.1,sunX,sunY,sunR); gr.addColorStop(0,"rgba(255,255,255,.80)"); gr.addColorStop(.55,light(.62)); gr.addColorStop(1,tint(.50)); g.fillStyle=gr; g.beginPath(); g.arc(sunX,sunY,sunR,0,6.283); g.fill();
-      g.save(); g.translate(sunX,sunY); g.rotate(t*0.05); g.strokeStyle="rgba(255,255,255,.14)"; g.lineWidth=1; for(let k=0;k<3;k++){ g.beginPath(); g.arc(0,0,sunR*(0.45+0.18*k), k*2.1, k*2.1+1.2); g.stroke(); } g.restore();
+      g.save(); g.translate(sunX,sunY); g.rotate(srot); g.strokeStyle="rgba(255,255,255,.14)"; g.lineWidth=1; for(let k=0;k<3;k++){ g.beginPath(); g.arc(0,0,sunR*(0.45+0.18*k), k*2.1, k*2.1+1.2); g.stroke(); } g.restore();
       for(let l=0;l<2;l++){
         const peaks=3+l*2; const base=hor-l*S*0.015; const amp=S*(PT?0.20:0.26)-l*S*0.05;
         for(let i=0;i<peaks;i++){
