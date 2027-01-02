@@ -246,8 +246,8 @@
   .anim-tile span { font-size:11px; color:rgba(255,255,255,.45); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .anim-tile.on { box-shadow:inset 0 0 0 2px var(--accent); background:rgba(var(--accent-rgb),.15); }
   .font-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .font-tile { position:relative; border:none; cursor:pointer; height:50px; display:flex; align-items:center; padding:0 14px; border-radius:14px; background:rgba(255,255,255,.06); color:#fff; text-align:left; min-width:0; overflow:hidden; }
-  .font-tile .ft-name { display:block; font-size:15px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .font-tile { position:relative; border:none; cursor:pointer; height:54px; display:flex; align-items:center; padding:0 14px; border-radius:14px; background:rgba(255,255,255,.06); color:#fff; text-align:left; min-width:0; overflow:hidden; }
+  .font-tile .ft-name { display:block; font-size:15px; font-weight:700; line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .font-tile .ft-check { position:absolute; right:10px; top:10px; font-size:11px; color:var(--accent); }
   .font-tile.on { box-shadow:inset 0 0 0 2px var(--accent); background:rgba(var(--accent-rgb),.15); }
   .stage.portrait #screenPlayer.on { display:flex; flex-direction:column; align-items:center; gap:14px; padding:58px 0 84px; }
@@ -274,7 +274,7 @@
   .stage.portrait .tab { flex:1; justify-content:center; font-size:12px; padding:12px 6px; gap:6px; }
   .stage.portrait .tab svg { width:18px; height:18px; }
   .stage.portrait .sheet-card { left:12px; right:12px; top:auto; bottom:80px; transform:none; width:auto; }
-  /* масштаб гарнитуры: широкие шрифты автоматически мельче, чтобы всё влезало везде */
+  /* масштаб гарнитуры для контента (витрина шрифтов от него не зависит) */
   .sheet-title{font-size:calc(18px*var(--fsc,1));}
   .sheet-item{font-size:calc(15px*var(--fsc,1));}
   .sheet-btn{font-size:calc(14px*var(--fsc,1));}
@@ -285,7 +285,6 @@
   .anim-preview{font-size:calc(30px*var(--fsc,1));}
   .anim-tile b{font-size:calc(14px*var(--fsc,1));}
   .anim-tile span{font-size:calc(11px*var(--fsc,1));}
-  .font-tile .ft-name{font-size:calc(15px*var(--fsc,1));}
   .bg-name{font-size:calc(13px*var(--fsc,1));}
   .bg-sub{font-size:calc(11px*var(--fsc,1));}
   .sheet-sec{font-size:calc(15px*var(--fsc,1));}
@@ -467,7 +466,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "29";
+  const BUILD = "30";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -604,7 +603,9 @@
   $("sheetBack").onclick=closeSheet;
   function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
   let toastTimer=0;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);}
-  function openMenu(){openSheet('<div class="sheet-title">Трек</div><button class="sheet-item" id="miAdd"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Добавить в плейлист…</button><button class="sheet-item" id="miSpeed"><svg viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9h2a7 7 0 0 1 14 0h2a9 9 0 0 0-9-9zm1 5l-1.4-1.4L10.2 11A2 2 0 1 0 12 13z"/></svg><span id="miSpeedLbl">Скорость · 1×</span></button><button class="sheet-item" id="miColor"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.5A4.5 4.5 0 0 0 22 10c0-3.9-4.5-7-10-7zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Фон и цвет</button><button class="sheet-item" id="miFont"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-5.5v13h-3V7H5z"/></svg>Шрифт</button><button class="sheet-item" id="miAnim"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Анимация букв</button><button class="sheet-item" id="miClose">Закрыть</button>');$("miAdd").onclick=openPicker;$("miSpeed").onclick=openSpeed;$("miColor").onclick=openTheme;$("miFont").onclick=openFont;$("miAnim").onclick=openAnim;$("miClose").onclick=closeSheet;$("miSpeedLbl").textContent="Скорость · "+fmtRate(rate);}
+  let noAds=false; try{ noAds=localStorage.getItem("songflow_noads")==="1"; }catch{}
+  function openMenu(){openSheet('<div class="sheet-title">Трек</div><button class="sheet-item" id="miAdd"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>Добавить в плейлист…</button><button class="sheet-item" id="miSpeed"><svg viewBox="0 0 24 24"><path d="M12 4a9 9 0 0 0-9 9h2a7 7 0 0 1 14 0h2a9 9 0 0 0-9-9zm1 5l-1.4-1.4L10.2 11A2 2 0 1 0 12 13z"/></svg><span id="miSpeedLbl">Скорость · 1×</span></button><button class="sheet-item" id="miColor"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.5A4.5 4.5 0 0 0 22 10c0-3.9-4.5-7-10-7zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Фон и цвет</button><button class="sheet-item" id="miFont"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-5.5v13h-3V7H5z"/></svg>Шрифт</button><button class="sheet-item" id="miAnim"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Анимация букв</button><button class="sheet-item" id="miNoAds"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1 5h2v6h-2zm0 8h2v2h-2z"/></svg><span id="miNoAdsLbl">Только без рекламы · '+(noAds?"вкл":"выкл")+'</span></button><button class="sheet-item" id="miClose">Закрыть</button>');$("miAdd").onclick=openPicker;$("miSpeed").onclick=openSpeed;$("miColor").onclick=openTheme;$("miFont").onclick=openFont;$("miAnim").onclick=openAnim;$("miClose").onclick=closeSheet;$("miSpeedLbl").textContent="Скорость · "+fmtRate(rate);
+    $("miNoAds").onclick=()=>{ noAds=!noAds; try{localStorage.setItem("songflow_noads",noAds?"1":"0");}catch{} openMenu(); toast(noAds?"Режим без рекламы: только Audius":"Обычный режим: YouTube + Audius"); loadPopular(); const q=$("homeSearch").value.trim(); if(q.length>=2)homeDoSearch(q); };}
   let pendingColor={h:210,s:.7,l:.55};
   function openColor(){
     openSheet('<div class="sheet-title">Выбрать цвет</div><div class="hue-wheel" id="hueWheel"><div class="hw-dot" id="hwDot"></div></div><div class="cw-row"><div class="cw-prev" id="cwPrev"></div><div class="sheet-actions"><button class="sheet-btn ghost" id="cwCancel">Отмена</button><button class="sheet-btn primary" id="cwApply">Применить</button></div></div>');
@@ -661,12 +662,12 @@
   let popQuery=MOODS[0][1],popList=[];
   const chips=$("moodChips");
   MOODS.forEach(([label,q],i)=>{const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.textContent=label;b.onclick=()=>{popQuery=q;chips.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");loadPopular();};chips.appendChild(b);});
-  async function loadPopular(){const pl=$("popList");pl.innerHTML='<div class="s-note">Подбираем волну…</div>';const items=(await youtubeSearch(popQuery)).map(normalize);popList=items;pl.innerHTML="";$("popCount").textContent=items.length?"для тебя":"";if(!items.length){pl.innerHTML='<div class="s-note">Волна молчит, попробуй другой вайб.</div>';return;}items.slice(0,8).forEach((m,i)=>pl.appendChild(rowEl(m,()=>playFrom(popList,i),fmtDur(m.duration))));}
+  async function loadPopular(){const pl=$("popList");pl.innerHTML='<div class="s-note">Подбираем волну…</div>';const raw=noAds?await audiusSearch(popQuery):await youtubeSearch(popQuery);const items=raw.map(normalize);popList=items;pl.innerHTML="";$("popCount").textContent=items.length?(noAds?"без рекламы":"для тебя"):"";if(!items.length){pl.innerHTML='<div class="s-note">'+(noAds?"Audius молчит по этому вайбу — попробуй другой чип.":"Волна молчит, попробуй другой вайб.")+'</div>';return;}items.slice(0,8).forEach((m,i)=>pl.appendChild(rowEl(m,()=>playFrom(popList,i),m.source==="audius"?"без рекламы":fmtDur(m.duration),m.source==="audius")));}
   $("heroPlay").onclick=()=>{if(popList.length)playFrom(popList,0);else loadPopular().then(()=>{if(popList.length)playFrom(popList,0);});};
   let hsTimer=0;
   $("homeSearch").addEventListener("input",()=>{clearTimeout(hsTimer);const q=$("homeSearch").value.trim();$("homeSearchWrap").classList.toggle("has",!!q);hsTimer=setTimeout(()=>homeDoSearch(q),400);});
   $("homeClear").onclick=()=>{$("homeSearch").value="";$("homeSearchWrap").classList.remove("has");$("homeResults").innerHTML="";$("homeDefault").style.display="flex";};
-  async function homeDoSearch(q){const res=$("homeResults");if(q.length<2){res.innerHTML="";$("homeDefault").style.display="flex";return;}$("homeDefault").style.display="none";res.innerHTML='<div class="s-note">Ищем сразу в двух мирах…</div>';const[yts,au]=await Promise.all([youtubeSearch(q),audiusSearch(q)]);const list=yts.concat(au).map(normalize);res.innerHTML="";if(!list.length){res.innerHTML='<div class="s-note">Ничего не нашли.</div>';return;}let sepDone=false;
+  async function homeDoSearch(q){const res=$("homeResults");if(q.length<2){res.innerHTML="";$("homeDefault").style.display="flex";return;}$("homeDefault").style.display="none";res.innerHTML='<div class="s-note">'+(noAds?"Ищем без рекламы (Audius)…":"Ищем сразу в двух мирах…")+'</div>';const[yts,au]=noAds?[[],await audiusSearch(q)]:await Promise.all([youtubeSearch(q),audiusSearch(q)]);const list=yts.concat(au).map(normalize);res.innerHTML="";if(!list.length){res.innerHTML='<div class="s-note">Ничего не нашли.</div>';return;}let sepDone=false;
     list.forEach((m,i)=>{if(m.source==="audius"&&!sepDone&&yts.length){const sep=document.createElement("div");sep.className="s-sep";sep.textContent="Ниже — чистый звук без рекламы";res.appendChild(sep);sepDone=true;}res.appendChild(rowEl(m,()=>playFrom(list,i),m.source==="audius"?"без рекламы":fmtDur(m.duration),m.source==="audius"));});}
 
   const weekDays=()=>[...Array(7)].map((_,i)=>stats[new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10)]||0);
@@ -689,7 +690,9 @@
   async function youtubeSearch(q){for(let a=0;a<2;a++){try{const r=await withTimeout(fetch(SEARCH_API+"/api/search?q="+encodeURIComponent(q)),12000);if(r.ok){const j=await r.json();const items=(j.items||[]).map(x=>({source:"yt",videoId:x.videoId,title:x.title,artist:x.artist,cover:x.cover,duration:x.dur}));if(items.length)return items;}}catch{}await new Promise(r=>setTimeout(r,700));}return[];}
   let audiusHost=null;
   async function audiusDiscover(){const r=await withTimeout(fetch("https://api.audius.co"),6000);const j=await r.json();const hs=j.data||[];if(!hs.length)throw new Error("no hosts");audiusHost=hs[Math.floor(Math.random()*hs.length)];}
-  async function audiusSearch(q){try{if(!audiusHost)await audiusDiscover();const r=await withTimeout(fetch(audiusHost+"/v1/tracks/search?query="+encodeURIComponent(q)+"&limit=10&app_name=SongFlow"),8000);if(!r.ok)throw new Error("search");const j=await r.json();return(j.data||[]).map(t=>({source:"audius",stream:audiusHost+"/v1/tracks/"+t.id+"/stream?app_name=SongFlow",title:t.title||"—",artist:(t.user&&t.user.name)||"—",cover:(t.artwork&&(t.artwork["400x400"]||t.artwork["150x150"]))||"",duration:t.duration||0}));}catch{audiusHost=null;return[];}}
+  const audiusMap=t=>({source:"audius",stream:audiusHost+"/v1/tracks/"+t.id+"/stream?app_name=SongFlow",title:t.title||"—",artist:(t.user&&t.user.name)||"—",cover:(t.artwork&&(t.artwork["400x400"]||t.artwork["150x150"]))||"",duration:t.duration||0});
+  async function audiusSearch(q){try{if(!audiusHost)await audiusDiscover();const r=await withTimeout(fetch(audiusHost+"/v1/tracks/search?query="+encodeURIComponent(q)+"&limit=10&app_name=SongFlow"),8000);if(!r.ok)throw new Error("search");const j=await r.json();return(j.data||[]).map(audiusMap);}catch{audiusHost=null;return[];}}
+  async function audiusTrending(){try{if(!audiusHost)await audiusDiscover();const r=await withTimeout(fetch(audiusHost+"/v1/tracks/trending?limit=20&app_name=SongFlow"),8000);if(!r.ok)throw new Error("trending");const j=await r.json();return(j.data||[]).map(audiusMap);}catch{audiusHost=null;return[];}}
   function splitTitle(t){const p=String(t).split(" - ");if(p.length>=2)return{artist:p[0].trim(),title:p.slice(1).join(" - ").trim()};return{artist:"",title:String(t).trim()};}
   const normalize=it=>{
     if(it.source!=="yt")return it;
@@ -707,7 +710,7 @@
   const fmtDur=s=>(s==null||s<0)?"live":Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
   async function loadTrack(m,autoplay){const lkey=cleanArtist(m.artist)+"|"+extractKeywords(m.title).join(" ");expectedDuration=m.duration||0;if(m.source==="audius"){if(ytReady)yt.pauseVideo();}else audioEl.pause();setTrackMeta(m);favSync();updateGlow(m.cover);const c=cacheGet(lkey);if(c&&c.lrc!=null)buildLines(c.lrc,!!c.pseudo);else{buildLines("",false);const n=box.querySelector(".s-note");if(n)n.textContent="Ищу текст…";liveBadge.textContent="…";fetchLyricsAsync(lkey,m);}layoutLyrics();if(m.source==="audius"){audioEl.src=m.stream;audioEl.load();if(autoplay)audioEl.play().catch(()=>{});}else if(ytReady&&m.videoId){if(autoplay){yt.loadVideoById({videoId:m.videoId,startSeconds:0});requestPlay();}else yt.cueVideoById({videoId:m.videoId,startSeconds:0});}applyRate();}
   async function fetchLyricsAsync(lkey,m){let lrc=null,pseudo=false;try{lrc=await withTimeout(fetchLRC(m.artist,m.title),9000);}catch{}if(!lrc&&m.duration){try{const plain=await withTimeout(fetchPlain(cleanArtist(m.artist),extractKeywords(m.title).join(" ")),7000);if(plain){lrc=pseudoLRC(plain,m.duration);pseudo=!!lrc;}}catch{}}cacheSet(lkey,{lrc,pseudo});const cur=cleanArtist(TRACK.artist)+"|"+extractKeywords(TRACK.title).join(" ");if(cur===lkey){buildLines(lrc,pseudo);layoutLyrics();}}
-  async function bootDefault(){let items=await youtubeSearch(DEFAULT_QUERY);if(!items.length)items=await youtubeSearch(FALLBACK_QUERY);if(!items.length)return;queue=items.map(normalize);queueIndex=0;loadTrack(Object.assign({},queue[0]),false);}
+  async function bootDefault(){let items;if(noAds){items=await audiusTrending();}else{items=await youtubeSearch(DEFAULT_QUERY);if(!items.length)items=await youtubeSearch(FALLBACK_QUERY);}if(!items.length)return;queue=items.map(normalize);queueIndex=0;loadTrack(Object.assign({},queue[0]),false);}
 
   const vol=$("vol"),volBtn=$("volBtn");const setVolFill=()=>vol.style.setProperty("--v",(vol.value*100)+"%");
   function applyVolume(){const v=+vol.value;if(mode()==="yt"){if(ytReady&&yt.setVolume)yt.setVolume(Math.round(v*100));}else audioEl.volume=v;}
@@ -855,7 +858,7 @@
       let gr=g.createLinearGradient(0,0,0,hor); gr.addColorStop(0,tint(.02)); gr.addColorStop(1,tint(.10)); g.fillStyle=gr; g.fillRect(0,0,W,hor);
       for(let b=0;b<3;b++){ g.beginPath(); for(let x=0;x<=W;x+=18){ const y=hor*0.20+b*hor*0.10+Math.sin(x/150+t*0.35+b*1.7)*S*0.03+Math.sin(x/57-t*0.22+b)*S*0.015; x?g.lineTo(x,y):g.moveTo(x,y); } g.strokeStyle=tint(.05+.03*Math.abs(Math.sin(t*0.4+b))); g.lineWidth=S*0.035; g.stroke(); g.strokeStyle=light(.05); g.lineWidth=S*0.012; g.stroke(); }
       const cyc=Math.floor(t/9), stP=fract(t/9);
-      if(stP<0.10){ const sx=(0.15+0.7*rnd(cyc,7,1))*W, sy=hor*(0.10+0.35*rnd(cyc,8,2)); const pp=stP/0.10, len=S*0.16; const hx=sx+pp*W*0.22, hy=sy+pp*hor*0.12; const tail=g.createLinearGradient(hx-len,hy-len*0.5,hx,hy); tail.addColorStop(0,"rgba(255,255,255,0)"); tail.addColorStop(1,"rgba(255,255,255,"+(0.5*(1-pp)).toFixed(3)+")"); g.strokeStyle=tail; g.lineWidth=1.6; g.beginPath(); g.moveTo(hx-len,hy-len*0.5); g.lineTo(hx,hy); g.stroke(); }
+      if(stP<0.10){ const sx=(0.15+0.7*rnd(cyc,7,1))*W, sy=hor*(0.10+0.35*rnd(cyc,8,2)); const pp=stP/0.10; const dx=0.8,dy=0.6,tr=S*0.5,tl=S*0.16; const hx=sx+pp*tr*dx, hy=sy+pp*tr*dy; const tail=g.createLinearGradient(hx-tl*dx,hy-tl*dy,hx,hy); tail.addColorStop(0,"rgba(255,255,255,0)"); tail.addColorStop(1,"rgba(255,255,255,"+(0.5*(1-pp)).toFixed(3)+")"); g.strokeStyle=tail; g.lineWidth=1.6; g.beginPath(); g.moveTo(hx-tl*dx,hy-tl*dy); g.lineTo(hx,hy); g.stroke(); }
       g.beginPath(); g.moveTo(0,H); const dpk=4; for(let i=0;i<=dpk;i++){ const px=i*W/dpk; g.lineTo(px-W/(dpk*2), hor-S*0.10*rnd(i,3,0)-S*0.06); g.lineTo(px, hor-S*(0.16+0.14*rnd(i,4,0))); } g.lineTo(W,hor); g.lineTo(W,H); g.closePath(); g.fillStyle=dark(0.30,0.85); g.fill();
       const sunX=W*0.72, sunY=hor-S*(PT?0.20:0.18)+Math.sin(t*0.25)*S*0.015, sunR=S*(PT?0.085:0.10);
       const srot=t*0.12;
@@ -1037,7 +1040,7 @@
       for(let i=0;i<12;i++){ const x=rnd(i,10,0)*W,y=rnd(i,11,0)*H; const a=.2+.6*Math.abs(Math.sin(t*1.3+i*2)); const len=S*(0.005+0.004*rnd(i,12,0));
         g.strokeStyle=light(a); g.lineWidth=1; g.beginPath(); g.moveTo(x-len,y); g.lineTo(x+len,y); g.moveTo(x,y-len); g.lineTo(x,y+len); g.stroke();
         g.fillStyle=light(a); g.fillRect(x-0.7,y-0.7,1.4,1.4); }
-      const px=W*(PT?0.60:0.70), py=PT?H*0.80:H*0.64, pr=S*(PT?0.13:0.16);
+      const px=W*(PT?0.66:0.72), py=PT?H*0.80:H*0.64, pr=S*(PT?0.13:0.16);
       g.save(); g.translate(px,py); g.rotate(-0.35);
       const rings=[[1.55,.28],[1.80,.20],[2.05,.14]];
       for(const r of rings){ g.strokeStyle=light(r[1]); g.lineWidth=S*0.006; g.beginPath(); g.ellipse(0,0,pr*r[0],pr*r[0]*0.32,0,Math.PI,Math.PI*2); g.stroke(); }
@@ -1067,7 +1070,8 @@
         g.fillStyle=beam; g.beginPath(); g.moveTo(-us*0.3,us*0.3); g.lineTo(us*0.3,us*0.3); g.lineTo(us*0.8,us*2.2); g.lineTo(-us*0.8,us*2.2); g.closePath(); g.fill();
         g.restore();
       }
-      const cyc=Math.floor(t/7), sp2=fract(t/7); if(sp2<0.08){ const sx=rnd(cyc,3,1)*W*0.8, sy=rnd(cyc,4,2)*H*0.3; const p=sp2/0.08; const hx=sx+p*W*0.25, hy=sy+p*H*0.1; const tg2=g.createLinearGradient(hx-S*0.15,hy-S*0.06,hx,hy); tg2.addColorStop(0,"rgba(255,255,255,0)"); tg2.addColorStop(1,"rgba(255,255,255,"+(0.6*(1-p)).toFixed(3)+")"); g.strokeStyle=tg2; g.lineWidth=1.5; g.beginPath(); g.moveTo(hx-S*0.15,hy-S*0.06); g.lineTo(hx,hy); g.stroke(); }
+      const cyc=Math.floor(t/7), sp2=fract(t/7);
+      if(sp2<0.08){ const sx=rnd(cyc,3,1)*W*0.8, sy=rnd(cyc,4,2)*H*0.3; const p=sp2/0.08; const dx=0.78,dy=0.62,tr=S*0.55,tl=S*0.16; const hx=sx+p*tr*dx, hy=sy+p*tr*dy; const tg2=g.createLinearGradient(hx-tl*dx,hy-tl*dy,hx,hy); tg2.addColorStop(0,"rgba(255,255,255,0)"); tg2.addColorStop(1,"rgba(255,255,255,"+(0.6*(1-p)).toFixed(3)+")"); g.strokeStyle=tg2; g.lineWidth=1.5; g.beginPath(); g.moveTo(hx-tl*dx,hy-tl*dy); g.lineTo(hx,hy); g.stroke(); }
     }
     else if(sc==="sakura"){
       let gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,tint(.12)); gr.addColorStop(1,tint(.03)); g.fillStyle=gr; g.fillRect(0,0,W,H);
@@ -1124,22 +1128,22 @@
     {id:"sys",name:"Фирменный",sc:1,stack:'"SF Pro Display","Inter",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',href:""},
     {id:"round",name:"Округлый",sc:.95,stack:'"Nunito",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap"},
     {id:"serif",name:"Засечки",sc:.95,stack:'"Playfair Display",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap"},
-    {id:"mono",name:"Моно",sc:.82,stack:'"JetBrains Mono",Consolas,monospace',href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap"},
-    {id:"unbounded",name:"Футура",sc:.78,stack:'"Unbounded",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap"},
+    {id:"mono",name:"Моно",sc:.85,stack:'"JetBrains Mono",Consolas,monospace',href:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap"},
+    {id:"unbounded",name:"Футура",sc:.8,stack:'"Unbounded",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap"},
     {id:"caveat",name:"Рукописный",sc:.95,stack:'"Caveat",cursive',href:"https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap"},
-    {id:"oswald",name:"Узкий",sc:.90,stack:'"Oswald",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap"},
+    {id:"oswald",name:"Узкий",sc:.9,stack:'"Oswald",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap"},
     {id:"rubik",name:"Геометрия",sc:.92,stack:'"Rubik",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap"},
     {id:"manrope",name:"Современный",sc:.95,stack:'"Manrope",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap"},
     {id:"russo",name:"Дерзкий",sc:.85,stack:'"Russo One",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Russo+One&display=swap"},
     {id:"montserrat",name:"Городской",sc:.92,stack:'"Montserrat",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap"},
     {id:"comfortaa",name:"Пузыри",sc:.88,stack:'"Comfortaa",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&display=swap"},
-    {id:"lobster",name:"Вывеска",sc:.90,stack:'"Lobster",cursive',href:"https://fonts.googleapis.com/css2?family=Lobster&display=swap"},
-    {id:"pixel",name:"Пиксель",sc:.62,stack:'"Press Start 2P",monospace',href:"https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"},
+    {id:"lobster",name:"Вывеска",sc:.9,stack:'"Lobster",cursive',href:"https://fonts.googleapis.com/css2?family=Lobster&display=swap"},
+    {id:"pixel",name:"Пиксель",sc:.7,stack:'"Press Start 2P",monospace',href:"https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"},
     {id:"exo",name:"Техно",sc:.92,stack:'"Exo 2",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&display=swap"},
     {id:"philosopher",name:"Философ",sc:.95,stack:'"Philosopher",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&display=swap"},
     {id:"alegreya",name:"Книжный",sc:.95,stack:'"Alegreya",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&display=swap"},
     {id:"badscript",name:"Тетрадный",sc:.95,stack:'"Bad Script",cursive',href:"https://fonts.googleapis.com/css2?family=Bad+Script&display=swap"},
-    {id:"ruslan",name:"Славянский",sc:.75,stack:'"Ruslan Display",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Ruslan+Display&display=swap"},
+    {id:"ruslan",name:"Славянский",sc:.78,stack:'"Ruslan Display",system-ui,sans-serif',href:"https://fonts.googleapis.com/css2?family=Ruslan+Display&display=swap"},
     {id:"yeseva",name:"Афиша",sc:.85,stack:'"Yeseva One",Georgia,serif',href:"https://fonts.googleapis.com/css2?family=Yeseva+One&display=swap"}
   ];
   let fontId="sys"; try{ fontId=localStorage.getItem("songflow_font")||"sys"; }catch{}
@@ -1149,7 +1153,9 @@
   if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",relayoutLyrics);
   function openFont(){ openSheet('<div class="sheet-title">Шрифт</div><div class="font-grid">'+FONTS.map(f=>'<button class="font-tile'+(f.id===fontId?' on':'')+'" data-f="'+f.id+'"><span class="ft-name">'+f.name+'</span>'+(f.id===fontId?'<span class="ft-check">✓</span>':'')+'</button>').join('')+'</div><button class="sheet-item" id="fBack">Назад</button>');
     FONTS.forEach(f=>loadFont(f.href));
-    sheetCard.querySelectorAll("[data-f]").forEach(b=>{ const f=FONTS.find(x=>x.id===b.dataset.f); if(f)b.querySelector(".ft-name").style.fontFamily=f.stack; b.onclick=()=>{ fontId=b.dataset.f; try{localStorage.setItem("songflow_font",fontId);}catch{} applyFont(); openFont(); toast("Шрифт: "+(FONTS.find(x=>x.id===fontId)||{}).name); }; });
+    const fitAll=()=>{ sheetCard.querySelectorAll("[data-f]").forEach(b=>{ const f=FONTS.find(x=>x.id===b.dataset.f); const nm=b.querySelector(".ft-name"); if(f)nm.style.fontFamily=f.stack; let fs=15; nm.style.fontSize=fs+"px"; while(nm.scrollWidth>nm.clientWidth+1&&fs>9){ fs--; nm.style.fontSize=fs+"px"; } }); };
+    fitAll(); setTimeout(fitAll,350); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+    sheetCard.querySelectorAll("[data-f]").forEach(b=>{ b.onclick=()=>{ fontId=b.dataset.f; try{localStorage.setItem("songflow_font",fontId);}catch{} applyFont(); openFont(); toast("Шрифт: "+(FONTS.find(x=>x.id===fontId)||{}).name); }; });
     $("fBack").onclick=openMenu; }
   applyFont();
 
