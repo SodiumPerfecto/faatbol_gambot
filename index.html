@@ -191,7 +191,7 @@
   #lyrics { --fs:40px; position:absolute; inset:0; overflow:hidden; padding-left:8px; -webkit-mask-image:linear-gradient(transparent var(--m0,0px), #000 var(--m1,80px), #000 calc(100% - 90px), transparent 100%); mask-image:linear-gradient(transparent var(--m0,0px), #000 var(--m1,80px), #000 calc(100% - 90px), transparent 100%); }
   .line { position:relative; margin:16px 0; opacity:var(--a,.08); filter:blur(var(--b,5px)); transition:height .45s, opacity .45s, filter .45s; }
   .line-in { width:var(--lw,550px); font-size:var(--fs); font-weight:700; line-height:1.3; letter-spacing:-.01em; transform-origin:0 0; transform:scale(var(--s,.94)); transition:transform .45s; }
-  .word { white-space:nowrap; } .ch { color:rgba(255,255,255,.46); display:inline-block; transform-origin:50% 100%; }
+  .word { white-space:nowrap; } .ch { color:rgba(255,255,255,.46); display:inline-block; transform-origin:50% 50%; }
   .s-item { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:14px; background:rgba(255,255,255,.05); cursor:pointer; flex:none; }
   .s-item:active { background:rgba(255,255,255,.14); }
   .s-item img { width:44px; height:44px; border-radius:8px; object-fit:cover; flex:none; background:#33142a; }
@@ -228,8 +228,8 @@
   .switch.on { background:var(--accent); }
   .switch.on::after { left:25px; }
   .anim-preview { display:flex; justify-content:center; gap:2px; padding:12px 0 4px; font-size:30px; font-weight:800; color:#fff; min-height:50px; letter-spacing:.02em; }
-  .pv-ch { display:inline-block; transform-origin:50% 100%; animation:pvHop 1.3s ease-in-out infinite; }
-  @keyframes pvHop { 0%,55%,100%{transform:none;} 25%{transform:translateY(-.22em) scale(1.1);} }
+  .pv-ch { display:inline-block; transform-origin:50% 50%; animation:pvHop 1.3s ease-in-out infinite; }
+  @keyframes pvHop { 0%,55%,100%{transform:none;} 25%{transform:translateY(-.18em);} }
   @keyframes pvWave { 0%,100%{transform:translateY(.06em);} 50%{transform:translateY(-.14em);} }
   @keyframes pvPulse { 0%,60%,100%{transform:scale(1);} 30%{transform:scale(1.28);} }
   @keyframes pvTilt { 0%,100%{transform:rotate(0deg);} 25%{transform:rotate(-10deg);} 65%{transform:rotate(8deg);} }
@@ -396,7 +396,7 @@
   const REHEARSAL = false;
   const SEARCH_API = "https://songflow-api.vercel.app"; // ← свой домен Vercel
   const $ = id => document.getElementById(id);
-  const BUILD = "24";
+  const BUILD = "25";
   (function(){ const v = new URLSearchParams(location.search).get("v"); if (v && v !== BUILD) $("gate").classList.add("show"); })();
   const stage = $("stage"), box = $("lyrics"), tapHint = $("tapHint"), liveBadge = $("liveBadge");
   const nowCard = $("nowCard"), nowCover = $("nowCover");
@@ -560,7 +560,7 @@
     const cur=ANIMS.find(a=>a.id===letterAnim.mode)||ANIMS[0];
     let html='<div class="sheet-title">Анимация букв</div>';
     html+='<div class="anim-top"><b>'+(letterAnim.on?"Анимация включена":"Анимация выключена")+'</b><button class="switch'+(letterAnim.on?" on":"")+'" id="anSwitch"></button></div>';
-    html+='<div class="anim-preview">'+("money".split("").map((ch,i)=>'<span class="pv-ch" style="animation-delay:'+(i*0.1).toFixed(2)+'s;animation-name:'+(letterAnim.on?cur.pv:"none")+'">'+ch+'</span>').join(""))+'</div>';
+    html+='<div class="anim-preview">'+("example".split("").map((ch,i)=>'<span class="pv-ch" style="animation-delay:'+(i*0.1).toFixed(2)+'s;animation-name:'+(letterAnim.on?cur.pv:"none")+'">'+ch+'</span>').join(""))+'</div>';
     ANIMS.forEach(a=>{ html+='<button class="sheet-item" data-an="'+a.id+'">'+a.name+(letterAnim.mode===a.id?" · выбрано":"")+'<span class="anim-desc">'+a.desc+'</span></button>'; });
     html+='<button class="sheet-item" id="anBack">Назад</button>';
     openSheet(html);
@@ -655,19 +655,23 @@
   setPlaying(false);stateEl.textContent="Готов";
   const GRAY=.46,SOFT=.5;
   function paint(c,f,glow){if(c.f===f&&c.g===glow)return;c.f=f;c.g=glow;const a=(GRAY+(1-GRAY)*f).toFixed(3);let col,sh="none";if(c.accent){col=`rgba(${Math.round(255+(ACCENT.r-255)*f)},${Math.round(255+(ACCENT.g-255)*f)},${Math.round(255+(ACCENT.b-255)*f)},${a})`;if(glow&&f>.05)sh=`0 0 ${(16*f).toFixed(1)}px rgba(${ACCENT.r},${ACCENT.g},${ACCENT.b},${(.65*f).toFixed(2)})`;}else{col=`rgba(255,255,255,${a})`;if(glow&&f>.05)sh=`0 0 ${(14*f).toFixed(1)}px rgba(255,255,255,${(.45*f).toFixed(2)})`;}c.el.style.color=col;c.el.style.textShadow=sh;}
-  function setLineState(i,st){const o=L[i];if(o.state===st)return;o.state=st;if(st==="active")return;const f=st==="past"?1:0;for(const c of o.chars){paint(c,f,false);c.done=(st==="past");if(c.hop>=0||c.el.style.transform){c.hop=-1;c.el.style.transform="";}}}
+  function setLineState(i,st){const o=L[i];if(o.state===st)return;o.state=st;if(st==="active")return;const f=st==="past"?1:0;for(const c of o.chars){paint(c,f,false);c.done=(st==="past");if(c.hop>=0||c.el.style.transform){c.hop=-1;c.el.style.transform="";c.el.style.transformOrigin="";}}}
   const lineEnd=i=>{const start=lines[i].time;const nxt=i+1<lines.length?lines[i+1].time:(REHEARSAL?start+4:(total()||start+4));return Math.min(nxt-.08,start+Math.max(1.4,L[i].total*.2));};
     function updateActive(t){const o=L[active],start=lines[active].time,end=lineEnd(active);const p=clamp((t-start)/Math.max(.1,end-start),0,1);const pos=p*(o.total+SOFT);const nowMs=performance.now();
     const on=letterAnim.on, mode=letterAnim.mode;
+    const org=mode==="tilt"?"50% 100%":"50% 50%";
     for(const c of o.chars){const f=clamp((pos-c.a)/(1+SOFT),0,1);paint(c,Math.round(f*20)/20,true);
-      if(!on){ if(c.hop>=0||c.el.style.transform){c.hop=-1;c.el.style.transform="";} c.done=f>0.04; continue; }
-      if(mode==="wave"){ const amp=0.05*(0.35+0.65*f); c.el.style.transform="translateY("+(Math.sin(nowMs/260-c.a*0.9)*amp).toFixed(3)+"em)"; c.done=f>0.04; c.hop=-1; continue; }
-      if(f<=0.01){if(c.done||c.hop>=0){c.done=false;c.hop=-1;c.el.style.transform="";}}
+      if(!on){ if(c.hop>=0||c.el.style.transform){c.hop=-1;c.el.style.transform="";c.el.style.transformOrigin="";} c.done=f>0.04; continue; }
+      if(mode==="wave"){ c.done=f>0.04; c.hop=-1;
+        if(f>0.04){ c.el.style.transformOrigin="50% 50%"; const amp=0.05*(0.35+0.65*f); c.el.style.transform="translateY("+(Math.sin(nowMs/260-c.a*0.9)*amp).toFixed(3)+"em)"; }
+        else if(c.el.style.transform){ c.el.style.transform=""; c.el.style.transformOrigin=""; }
+        continue; }
+      if(f<=0.01){if(c.done||c.hop>=0){c.done=false;c.hop=-1;c.el.style.transform="";c.el.style.transformOrigin="";}}
       else if(f>0.04&&!c.done){c.done=true;c.hop=nowMs;}
       if(c.hop>=0){const dur=mode==="hop"?320:mode==="pulse"?260:420; const hp=(nowMs-c.hop)/dur;
         if(hp>=1){c.hop=-1;c.el.style.transform="";}
-        else{const arc=Math.sin(Math.PI*hp);
-          if(mode==="hop")c.el.style.transform="translateY("+(-arc*0.15).toFixed(3)+"em) scale("+(1+arc*0.08).toFixed(3)+")";
+        else{const arc=Math.sin(Math.PI*hp); c.el.style.transformOrigin=org;
+          if(mode==="hop")c.el.style.transform="translateY("+(-arc*0.15).toFixed(3)+"em)";
           else if(mode==="pulse")c.el.style.transform="scale("+(1+arc*0.22).toFixed(3)+")";
           else if(mode==="tilt")c.el.style.transform="rotate("+(Math.sin(hp*Math.PI*2)*10*(1-hp)).toFixed(2)+"deg)";
           else c.el.style.transform="perspective(300px) rotateX("+(arc*180).toFixed(1)+"deg)";
